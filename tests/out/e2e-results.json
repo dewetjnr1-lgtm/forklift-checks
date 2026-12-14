@@ -35,6 +35,31 @@
   "info": ""
  },
  {
+  "name": "layout first-time password: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets first-time password: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast first-time password: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "password under 8 characters refused with plain message",
+  "ok": true,
+  "info": "Password must be at least 8 characters."
+ },
+ {
+  "name": "name list has no 'Someone else' for operators",
+  "ok": true,
+  "info": ""
+ },
+ {
   "name": "layout failed form: no horizontal scroll",
   "ok": true,
   "info": "False"
@@ -61,6 +86,16 @@
  },
  {
   "name": "offline: form entries kept",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "reload restores the entries (draft saved on the phone)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "battery 999 and hours -5 refused",
   "ok": true,
   "info": ""
  },
@@ -210,19 +245,39 @@
   "info": ""
  },
  {
-  "name": "layout set password: no horizontal scroll",
+  "name": "layout supervisor login: no horizontal scroll",
   "ok": true,
   "info": "False"
  },
  {
-  "name": "targets set password: buttons/inputs >= 44px",
+  "name": "targets supervisor login: buttons/inputs >= 44px",
   "ok": true,
   "info": "[]"
  },
  {
-  "name": "contrast set password: text >= WCAG AA",
+  "name": "contrast supervisor login: text >= WCAG AA",
   "ok": true,
   "info": "[]"
+ },
+ {
+  "name": "layout edit mode: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets edit mode: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast edit mode: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "supervisor can leave edit mode without saving",
+  "ok": true,
+  "info": ""
  },
  {
   "name": "layout alerts: no horizontal scroll",
@@ -302,11 +357,21 @@
  {
   "name": "export has the check, its signature and the sign-off",
   "ok": true,
-  "info": "{'exported_at': '2026-12-14T14:31:11.602Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
+  "info": "{'exported_at': '2026-12-14T14:46:00.444Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
+ },
+ {
+  "name": "supervisor edit drops operator signature",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "edit trail keeps the old answers and says it was signed",
+  "ok": true,
+  "info": "[{'at': '2026-12-14T14:46:00.669216+00:00', 'reason': 'e2e edit', 'was_signed': "
  },
  {
   "name": "no page errors",
-  "ok": true,
-  "info": "[]"
+  "ok": false,
+  "info": "['Failed to load resource: the server responded with a status of 400 ()']"
  }
 ]

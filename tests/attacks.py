@@ -24,6 +24,11 @@ for fn,a in [("fl_sv_mint",{"p_op":"X"}),("fl_sv_token_ok",{"p_op":"X","p_token"
     s,j=rpc(fn,**a); check(f"F anon cannot call {fn}", s in (401,403,404) or "permission" in err(j).lower(), f"{s} {err(j)}")
 for fn,a in [("mint",{"p_op":"X"}),("token_ok",{"p_op":"X","p_token":"a"})]:
     s,j=rpc("forklift."+fn,**a); check(f"F internal forklift.{fn} not exposed", s>=400, f"{s}")
+# supervisor password + name list first (names are added by the supervisor only)
+s,j=rpc("fl_set_password",p_old="",p_new="short"); check("G password under 8 characters refused", "weak_password" in json.dumps(j), err(j))
+s,j=rpc("fl_set_password",p_old="",p_new="zz-attack-pw"); check("G first password set ok (fresh)", j.get("ok") is True, err(j))
+s,j=rpc("fl_admin_set_operators",p_pw="zz-attack-pw",p_names=["ZZ Test A","ZZ Test B","ZZ Test C"]); check("G supervisor adds names", isinstance(j,list) and len(j)==3, str(j)[:80])
+s,j=rpc("fl_enrol",p_operator="Invented Person",p_signature=PNG,p_pin="1234",p_old_pin=""); check("N anonymous cannot create a name (unknown_name)", "unknown_name" in json.dumps(j), err(j))
 # enrol two people
 sA,jA=rpc("fl_enrol",p_operator="ZZ Test A",p_signature=PNG,p_pin="1111",p_old_pin=""); check("B enrol A ok", sA==200 and jA.get("token"), sA)
 sB,jB=rpc("fl_enrol",p_operator="ZZ Test B",p_signature=PNG,p_pin="2222",p_old_pin=""); check("B enrol B ok", sB==200 and jB.get("token"), sB)
@@ -57,8 +62,7 @@ check("D PIN lock after 5 wrong tries", codes[:5]==["bad_pin"]*5 and codes[5]=="
 s,j=rpc("fl_pin_auth",p_operator="ZZ Test B",p_pin="2222"); check("D correct PIN refused while locked", err(j)=="locked", err(j))
 s,j=rpc("fl_pin_auth",p_operator="ZZ Test A",p_pin="1111"); check("D lock is per person (A still fine)", j.get("ok") is True, err(j))
 # G/E. supervisor
-s,j=rpc("fl_set_password",p_old="",p_new="zz-attack-pw"); check("G first password set ok (fresh)", j.get("ok") is True, err(j))
-s,j=rpc("fl_set_password",p_old="",p_new="evil"); check("G takeover without old password refused", err(j)=="bad_password", err(j))
+s,j=rpc("fl_set_password",p_old="",p_new="evil-evil-evil"); check("G takeover without old password refused", err(j)=="bad_password", err(j))
 for fn,a in [("fl_admin_today",{}),("fl_admin_history",{"p_from":"2026-01-01","p_to":"2026-12-31","p_sig":True}),("fl_admin_set_operators",{"p_names":["x"]}),("fl_admin_reset_person",{"p_name":"ZZ Test A"}),("fl_admin_resolve",{"p_date":"2026-12-14","p_by":"x","p_note":""}),("fl_admin_signoff",{"p_week":"2026-12-14"}),("fl_admin_save",{"p_operator":"x","p_payload":pl,"p_has_issue":False,"p_reason":""})]:
     s,j=rpc(fn,p_pw="wrong-guess",**a); check(f"E {fn} wrong password refused", err(j) in ("bad_password","locked"), err(j))
 time.sleep(1)

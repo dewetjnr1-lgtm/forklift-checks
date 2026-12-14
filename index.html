@@ -49,7 +49,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .btn.dark{background:var(--ink)}
 .btn.sm{min-height:44px;padding:8px 14px;font-size:.9rem}
 .btn:disabled{background:#d3dad5;color:#3f4944;cursor:not-allowed}
-.link{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;padding:8px;cursor:pointer;font-size:.9rem}
+.link{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;padding:8px;cursor:pointer;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .progress{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
 .progress b{color:var(--ink)}
@@ -86,7 +86,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .fault{margin-top:12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-bg);color:var(--red);border:1px solid #efb9b9;border-radius:99px;padding:5px 6px 5px 11px;font-size:.85rem;font-weight:700}
-.tag button{border:0;background:var(--red);color:#fff;width:28px;height:28px;border-radius:50%;line-height:1;cursor:pointer;font-weight:800;font-size:1rem}
+.tag button{border:0;background:none;color:var(--red);width:44px;height:44px;margin:-10px -6px -10px -2px;border-radius:50%;line-height:1;cursor:pointer;font-weight:800;font-size:1.4rem}
 .tag{padding:3px 4px 3px 11px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{margin-bottom:12px}
@@ -122,7 +122,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .sheet .sub2{color:var(--muted);font-size:.9rem;margin-bottom:14px}
 .err{color:var(--red);font-weight:700;font-size:.9rem;margin:8px 0;min-height:1.2em}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.tabs button{flex:none;border:0;background:#eceeed;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.tabs button{flex:none;border:0;background:#eceeed;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer;color:var(--ink)}
 .tabs button.on{background:var(--ink);color:#fff}
 .hrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
 .hrow>button{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;background:none;border:0;text-align:left;cursor:pointer;min-height:52px}
@@ -135,7 +135,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .spin{padding:60px 0;text-align:center;color:var(--muted);font-weight:600}
-.banner{background:var(--amber-bg);border:1.5px solid #f0c987;color:var(--amber);border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:12px;font-size:.92rem}
+.banner .link{color:#5c3600}
+.banner{background:var(--amber-bg);border:1.5px solid #f0c987;color:#5c3600;border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:12px;font-size:.92rem}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);max-width:92vw;text-align:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:.9rem;z-index:80;display:none}
 
 .pad{border:2px dashed #aab3ad;border-radius:var(--r);background:#fff;touch-action:none;width:100%;height:150px;display:block}
@@ -222,7 +223,7 @@ async function rpc(fn, args={}){
   if(j&&typeof j==="object"&&!Array.isArray(j)&&j.fail) throw new Error(j.fail);
   return j;
 }
-const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 4 characters.",bad_name:"Enter a name.",no_password_set:"No password set yet.",bad_pin:"Wrong PIN.",bad_pin_format:"PIN must be 4 digits.",bad_signature:"Please draw your signature first.",auth_required:"Please sign again.",not_signed:"No signature on file yet.",no_supervisor:"Set the supervisor name and signature under Details first."};
+const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 8 characters.",unknown_name:"That name is not on the list. Ask the supervisor to add it.",range_too_long:"Pick a range of 400 days or less.",bad_name:"Enter a name.",no_password_set:"No password set yet.",bad_pin:"Wrong PIN.",bad_pin_format:"PIN must be 4 digits.",bad_signature:"Please draw your signature first.",auth_required:"Please sign again.",not_signed:"No signature on file yet.",no_supervisor:"Set the supervisor name and signature under Details first."};
 const errText = e => ERR[e.message] || "Something went wrong. Try again.";
 
 /* ---------- state ---------- */
@@ -272,12 +273,12 @@ function showLocked(justDone){
     ${S.edited?'<div class="badge">Updated by supervisor</div>':""}
   </div>
   ${faultBox()}
-  <div class="foot"><button class="link" onclick="adminOpen('edit')">Supervisor: change today’s check</button></div>`;
+  <div class="foot">${supLink()}<br><button class="link" onclick="adminOpen('edit')">Supervisor: change today’s check</button></div>`;
 }
 
 /* ---------- the form ---------- */
 function startForm(prefill){
-  F = prefill || blank();
+  F = prefill || (!editMode&&loadDraft()) || blank();
   if(!prefill){ F.who = store.get("fl_who")||""; if(F.who && !names().includes(F.who)) F.who=""; }
   open = new Set();
   renderForm(); updateBottom();
@@ -292,14 +293,14 @@ function renderForm(){
   const pct = Math.round(done/total*100);
   const opts = ['<option value="">Select your name…</option>']
     .concat(S.operators.map(o=>`<option value="${esc(o.n)}" ${F.who===o.n?"selected":""}>${esc(o.n)}${o.s?"":" (new)"}</option>`))
-    .concat([`<option value="__other" ${F.who==="__other"?"selected":""}>Someone else (type name)…</option>`]).join("");
+    .concat(editMode?[`<option value="__other" ${F.who==="__other"?"selected":""}>Someone else (type name)…</option>`]:[]).join("");
 
   let h = "";
   h += faultBox();
-  if(editMode) h += `<div class="banner">Supervisor edit. Saving replaces today’s check.</div>`;
+  if(editMode) h += `<div class="banner">Supervisor edit. Saving replaces today’s check and removes the operator’s signature from it. <button class="link" id="cancelEdit" style="padding:0;min-height:44px">Cancel edit</button></div>`;
   h += `<div class="card">
     <label class="lbl" for="who">Who is checking?</label>
-    <select id="who">${opts}</select>
+    <select id="who">${opts}</select>${S.operators.length?"":'<div class="err" style="display:block">No names yet. Ask the supervisor to add the operators (Supervisor link below).</div>'}
     ${F.who&&F.who!=="__other"&&isSigned(F.who)?'<button class="link" id="chgSig" style="padding:6px 0 0">Change my signature / PIN</button>':""}
     <input type="text" id="whoOther" class="${F.who==="__other"?"":"hidden"}" style="margin-top:8px" placeholder="Type your full name" value="${esc(F.whoOther)}" maxlength="40" autocomplete="name">
   </div>`;
@@ -321,9 +322,9 @@ function renderForm(){
         </div>
         ${it.s==="x"?`<div class="fault">
           <label class="lbl">What’s wrong?</label>
-          <select data-fault="${s.k}"><option value="">Pick a common fault…</option>${avail.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+          <select aria-label="What’s wrong? Pick a common fault" data-fault="${s.k}"><option value="">Pick a common fault…</option>${avail.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
           <div class="tags">${it.faults.map(x=>`<span class="tag">${esc(x)}<button data-untag="${s.k}:${esc(x)}" aria-label="Remove">×</button></span>`).join("")}</div>
-          <textarea data-note="${s.k}" placeholder="Add details (optional if you picked a fault)">${esc(it.note)}</textarea>
+          <textarea aria-label="Fault details" data-note="${s.k}" placeholder="Add details (optional if you picked a fault)">${esc(it.note)}</textarea>
         </div>`:""}
       </div>
     </div>`;
@@ -333,10 +334,10 @@ function renderForm(){
   const c=F.charge, cDone = c.pct!==""&&c.hours!==""&&c.charger;
   h += `<div class="sec ${cDone?"done":""} ${open.has("_chg")?"open":""}"><button class="rib" data-rib="_chg" aria-expanded="${open.has("_chg")}"><span class="num">11</span><span class="rt">Charging &amp; hours</span>${cDone?'<span class="pill ok">Done</span>':'<span class="pill">Tap</span>'}<span class="chev"></span></button>
     <div class="body"><div class="desc"><p>Charge only in the dedicated charging area. Record recharge time and operating hours each day.</p></div>
-      <div class="two"><div class="field"><label class="lbl">Battery at start (%)</label><input type="number" inputmode="numeric" min="0" max="100" id="cPct" value="${esc(c.pct)}" placeholder="e.g. 85"></div>
-      <div class="field"><label class="lbl">Hours meter</label><input type="number" inputmode="decimal" step="0.1" min="0" id="cHrs" value="${esc(c.hours)}" placeholder="e.g. 1234.5"></div></div>
+      <div class="two"><div class="field"><label class="lbl" for="cPct">Battery at start (%)</label><input type="number" inputmode="numeric" min="0" max="100" id="cPct" value="${esc(c.pct)}" placeholder="e.g. 85"></div>
+      <div class="field"><label class="lbl" for="cHrs">Hours meter</label><input type="number" inputmode="decimal" step="0.1" min="0" id="cHrs" value="${esc(c.hours)}" placeholder="e.g. 1234.5"></div></div>
       <div class="field"><label class="lbl">Charger / cable checked</label><div class="seg two"><button class="ok ${c.charger==="ok"?"on":""}" data-chg="ok">✓ OK</button><button class="x ${c.charger==="x"?"on":""}" data-chg="x">✕ Action needed</button></div></div>
-      <div class="field"><label class="lbl">Time last recharged (optional)</label><input type="time" id="cRe" value="${esc(c.recharge)}"></div>
+      <div class="field"><label class="lbl" for="cRe">Time last recharged (optional)</label><input type="time" id="cRe" value="${esc(c.recharge)}"></div>
     </div></div>`;
 
   /* leaks */
@@ -352,11 +353,11 @@ function renderForm(){
   if(isX()){
     const f=F.failure;
     h += `<div class="warn"><h3>Failed inspection</h3><p>Tag the forklift out and report to the Supervisor / Manager for repair.</p>
-      <div class="field"><label class="lbl">Anything else to add</label><textarea id="fExtra" placeholder="Extra details about the issue(s)">${esc(f.extra)}</textarea></div>
+      <div class="field"><label class="lbl" for="fExtra">Anything else to add</label><textarea id="fExtra" placeholder="Extra details about the issue(s)">${esc(f.extra)}</textarea></div>
       <div class="field"><label class="lbl">Forklift tagged out?</label><div class="seg two"><button class="ok ${f.tagged==="yes"?"on":""}" data-tag="yes">Yes, tagged out</button><button class="x ${f.tagged==="no"?"on":""}" data-tag="no">Not yet</button></div></div>
     </div>`;
   }
-  if(editMode) h += `<div class="card"><label class="lbl">Reason for change (optional)</label><input type="text" id="reason" maxlength="200" value="${esc(F.reason)}" placeholder="e.g. Wrong name entered"></div>`;
+  if(editMode) h += `<div class="card"><label class="lbl" for="reason">Reason for change (optional)</label><input type="text" id="reason" maxlength="200" value="${esc(F.reason)}" placeholder="e.g. Wrong name entered"></div>`;
   h += `<div class="foot">${supLink()}</div>`;
   $("#app").innerHTML = h;
   bindForm();
@@ -367,20 +368,27 @@ function missing(){
   if(!whoName()) m.push("your name");
   const left = SECTIONS.length-answered(); if(left) m.push(left+" section"+(left>1?"s":""));
   if(F.charge.pct===""||F.charge.hours===""||!F.charge.charger) m.push("charging details");
+  else if(!(Number(F.charge.pct)>=0&&Number(F.charge.pct)<=100)) m.push("battery % between 0 and 100");
+  else if(!(Number(F.charge.hours)>=0)) m.push("hours meter (0 or more)");
   SECTIONS.forEach(s=>{const it=F.items[s.k]; if(it.s==="x"&&!it.faults.length&&!it.note.trim()) m.push("fault for "+s.t.toLowerCase());});
   if(isX()&&!F.failure.tagged) m.push("tagged out answer");
   return m;
 }
+let subErr="";
+function saveDraft(){ if(editMode||!F||!S) return; try{ store.set("fl_draft",JSON.stringify({d:S.today,F:{...F,reason:""}})); }catch(e){} }
+function loadDraft(){ try{ const j=JSON.parse(store.get("fl_draft")||"null"); if(!j||j.d!==S.today||!j.F||!j.F.items||!j.F.charge) return null; const b=blank(); SECTIONS.forEach(s=>{ if(!j.F.items[s.k]) j.F.items[s.k]=b.items[s.k]; }); LEAKS.forEach(l=>{ j.F.leaks=j.F.leaks||{}; if(!j.F.leaks[l.k]) j.F.leaks[l.k]=b.leaks[l.k]; }); j.F.failure=j.F.failure||b.failure; j.F.reason=""; if(j.F.who&&j.F.who!=="__other"&&!names().includes(j.F.who)) j.F.who=""; if(j.F.who==="__other") {j.F.who="";j.F.whoOther="";} return j.F; }catch(e){ return null; } }
 function updateBottom(){
+  saveDraft();
   const m = missing(), b=$("#bottom");
   b.classList.remove("hidden");
   $("#submitBtn").disabled = m.length>0;
   $("#submitBtn").textContent = editMode?"Save changes":"Sign & submit";
-  $("#bnote").textContent = m.length?("Still needed: "+m.join(", ")):"Ready to submit";
+  $("#bnote").textContent = subErr || (m.length?("Still needed: "+m.join(", ")):"Ready to submit");
 }
 
 function bindForm(){
   $("#who").onchange = e=>{F.who=e.target.value; store.set("fl_who",F.who==="__other"?"":F.who); $("#whoOther").classList.toggle("hidden",F.who!=="__other"); if(F.who==="__other")$("#whoOther").focus(); updateBottom();};
+  const ce=$("#cancelEdit"); if(ce) ce.onclick=()=>{editMode=false;boot();};
   const cs=$("#chgSig"); if(cs) cs.onclick=()=>enrolSheet(whoName(),true).then(t=>{ if(t){ toast("Signature saved"); S.operators=S.operators.map(o=>o.n===whoName()?{...o,s:true}:o); } });
   $("#whoOther").oninput = e=>{F.whoOther=e.target.value;updateBottom();};
   $("#allOk").onclick = ()=>{
@@ -421,7 +429,7 @@ function buildPayload(){
 
 $("#submitBtn").onclick = async ()=>{
   const m=missing(); if(m.length){toast("Still needed: "+m[0]);return;}
-  const btn=$("#submitBtn"); btn.disabled=true;
+  const btn=$("#submitBtn"); btn.disabled=true; subErr="";
   const {payload,hasIssue}=buildPayload(); const name=whoName();
   try{
     if(editMode){
@@ -434,8 +442,10 @@ $("#submitBtn").onclick = async ()=>{
     btn.textContent="Saving…";
     const r = await rpc("fl_submit",{p_operator:name,p_token:token,p_payload:payload,p_has_issue:hasIssue});
     if(!r.ok){ toast("Someone just completed it"); await boot(); return; }
-    S = await rpc("fl_status"); showLocked(true); window.scrollTo(0,0);
-  }catch(e){ toast(errText(e)); updateBottom(); }
+    store.set("fl_draft","");
+    try{ S = await rpc("fl_status"); }catch(_){ S={...S,checked:true,operator:name,submitted_at:new Date().toISOString(),has_issue:hasIssue,edited:false}; }
+    showLocked(true); window.scrollTo(0,0);
+  }catch(e){ subErr=errText(e); toast(subErr); updateBottom(); }
 };
 
 /* ---------- signature pad ---------- */
@@ -542,9 +552,9 @@ function enrolSheet(name, changing){
     sheet.innerHTML=`<h2>${has?"Change signature":"Sign once"}</h2><div class="sub2">${esc(name)}: draw your signature and pick a 4-digit PIN. It’s saved, so you won’t have to do this again.</div>
       ${padHtml("pad")}
       <div class="row" style="margin:6px 0 12px"><span class="hint">Use your finger</span><button class="link" id="clr">Clear</button></div>
-      ${has?`<div class="field"><label class="lbl">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldpin" class="pin"></div>`:""}
-      <div class="two"><div class="field"><label class="lbl">${has?"New PIN":"Choose PIN"}</label><input type="password" inputmode="numeric" maxlength="4" id="pin1" class="pin"></div>
-      <div class="field"><label class="lbl">Repeat PIN</label><input type="password" inputmode="numeric" maxlength="4" id="pin2" class="pin"></div></div>
+      ${has?`<div class="field"><label class="lbl" for="oldpin">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldpin" class="pin"></div>`:""}
+      <div class="two"><div class="field"><label class="lbl" for="pin1">${has?"New PIN":"Choose PIN"}</label><input type="password" inputmode="numeric" maxlength="4" id="pin1" class="pin"></div>
+      <div class="field"><label class="lbl" for="pin2">Repeat PIN</label><input type="password" inputmode="numeric" maxlength="4" id="pin2" class="pin"></div></div>
       <div class="err" role="alert" id="perr"></div>
       <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save signature</button></div>`;
     ov.classList.add("show");
@@ -588,7 +598,7 @@ function adminOpen(intent){
 }
 function setupPw(){
   sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check and open the register.</div>
-    <input type="password" id="np" placeholder="New password (4+ characters)" autocomplete="new-password">
+    <input type="password" id="np" placeholder="New password (8+ characters)" autocomplete="new-password">
     <div class="err" role="alert" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save password</button></div>`;
   ov.classList.add("show");
@@ -615,7 +625,7 @@ async function goEdit(){
 
 function adminMenu(tab){
   ov.classList.add("show");
-  const nf=(S.open_faults||[]).length; tab=tab||(nf?"alerts":"register");
+  const nf=(S.open_faults||[]).length; tab=tab||(!S.operators.length?"people":nf?"alerts":"register");
   const tabs=[["alerts","Alerts"+(nf?`<span class="dot">${nf}</span>`:"")],["register","Register"],["people","People"],["details","Details"],["pw","Password"]];
   sheet.innerHTML=`<div class="row"><h2>Supervisor</h2><button class="link" id="lo">Lock</button></div>
     <button class="btn block ${editMode?"hidden":""}" id="edToday" style="margin:8px 0">${S.checked?"Change today’s check":"Enter today’s check"}</button>
@@ -643,8 +653,8 @@ async function tabAlerts(tb){
     tb.innerHTML=rows.map(r=>`<div class="warn"><h3>${esc(dShort(r.date))} · ${esc(r.operator)}</h3>
       <p>${esc(r.payload.failure.summary)}${r.payload.failure.extra?"<br>"+esc(r.payload.failure.extra):""}</p>
       <p><b>${r.payload.failure.tagged_out?"Tagged out at "+esc(r.payload.failure.tagged_time):"Not tagged out"}</b></p>
-      <div class="field"><label class="lbl">Returned to service by</label><input type="text" data-by="${r.date}" value="${esc(SUP.name)}" maxlength="40"></div>
-      <div class="field"><label class="lbl">Repair note</label><input type="text" data-rn="${r.date}" maxlength="300" placeholder="What was fixed"></div>
+      <div class="field"><label class="lbl">Returned to service by</label><input type="text" aria-label="Returned to service by" data-by="${r.date}" value="${esc(SUP.name)}" maxlength="40"></div>
+      <div class="field"><label class="lbl">Repair note</label><input type="text" aria-label="Repair note" data-rn="${r.date}" maxlength="300" placeholder="What was fixed"></div>
       <button class="btn block" data-res="${r.date}">Mark returned to service</button></div>`).join("");
     tb.querySelectorAll("[data-res]").forEach(b=>b.onclick=async()=>{ const d=b.dataset.res;
       try{ await rpc("fl_admin_resolve",{p_pw:adminPw,p_date:d,p_by:tb.querySelector(`[data-by="${d}"]`).value,p_note:tb.querySelector(`[data-rn="${d}"]`).value}); await refreshFaults(); toast("Cleared"); adminMenu("alerts"); }
@@ -655,13 +665,14 @@ async function tabAlerts(tb){
 let REG={from:null,to:null};
 async function tabRegister(tb){
   REG.to=REG.to||S.today; REG.from=REG.from||addDays(S.today,-27);
-  tb.innerHTML=`<div class="two"><div class="field"><label class="lbl">From</label><input type="date" id="rf" value="${REG.from}"></div><div class="field"><label class="lbl">To</label><input type="date" id="rt" value="${REG.to}"></div></div>
+  tb.innerHTML=`<div class="two"><div class="field"><label class="lbl" for="rf">From</label><input type="date" id="rf" value="${REG.from}"></div><div class="field"><label class="lbl" for="rt">To</label><input type="date" id="rt" value="${REG.to}"></div></div>
     <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="rl">Load</button><button class="btn sm" id="rp">Download PDF</button></div>
     <div style="margin:-2px 0 8px"><button class="link" id="rx" style="padding-left:0">Download all records (backup file)</button></div><div id="reg"><div class="spin">Loading…</div></div>`;
   $("#rl").onclick=()=>{REG.from=$("#rf").value;REG.to=$("#rt").value;tabRegister(tb);};
   $("#rp").onclick=()=>makePdf($("#rp"));
   $("#rx").onclick=()=>exportAll($("#rx"));
   const box=$("#reg");
+  if((new Date(REG.to)-new Date(REG.from))/864e5>400||REG.to<REG.from){ box.innerHTML='<div class="empty">Pick a range of 400 days or less (and From before To).</div>'; return; }
   try{
     const [rows,so]=await Promise.all([rpc("fl_admin_history",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false}),rpc("fl_admin_signoffs",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false})]);
     const by=Object.fromEntries(rows.map(r=>[r.date,r])), sob=Object.fromEntries(so.map(x=>[x.week_start,x]));
@@ -779,11 +790,11 @@ function tabPeople(tb){
   tb.querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{ if(!confirm("Reset "+b.dataset.reset+"’s signature and PIN?"))return; try{ await rpc("fl_admin_reset_person",{p_pw:adminPw,p_name:b.dataset.reset}); S.operators=S.operators.map(o=>o.n===b.dataset.reset?{...o,s:false}:o); localStorage.removeItem&&store.set(faceKey(b.dataset.reset),"0"); tabPeople(tb); }catch(e){toast(errText(e));} });
 }
 function tabDetails(tb){
-  tb.innerHTML=`<div class="field"><label class="lbl">Branch</label><input type="text" id="br" value="${esc(S.branch)}" maxlength="60"></div>
-    <div class="field"><label class="lbl">Forklift ID</label><input type="text" id="fid" value="${esc(S.forklift_id)}" maxlength="60"></div>
+  tb.innerHTML=`<div class="field"><label class="lbl" for="br">Branch</label><input type="text" id="br" value="${esc(S.branch)}" maxlength="60"></div>
+    <div class="field"><label class="lbl" for="fid">Forklift ID</label><input type="text" id="fid" value="${esc(S.forklift_id)}" maxlength="60"></div>
     <div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Save details</button>
     <div class="wk" style="margin-top:20px">Supervisor signature (weekly sign-off)</div>
-    <div class="field"><label class="lbl">Supervisor name</label><input type="text" id="sn" value="${esc(SUP.name)}" maxlength="40"></div>
+    <div class="field"><label class="lbl" for="sn">Supervisor name</label><input type="text" id="sn" value="${esc(SUP.name)}" maxlength="40"></div>
     ${SUP.sig?`<div class="hint">Saved signature:</div><img class="stamp" src="${SUP.sig}" alt="" style="margin:4px 0 10px">`:""}
     ${padHtml("spad")}<div class="row" style="margin:6px 0 12px"><span class="hint">${SUP.sig?"Draw only to replace it":"Draw your signature once"}</span><button class="link" id="sclr">Clear</button></div>
     <div class="err" role="alert" id="serr"></div><button class="btn block dark" id="ss">Save supervisor signature</button>`;
@@ -792,7 +803,7 @@ function tabDetails(tb){
   $("#ss").onclick=async()=>{ try{ const sig=pad.empty()?"":pad.png(); await rpc("fl_admin_set_supervisor",{p_pw:adminPw,p_name:$("#sn").value,p_sig:sig}); SUP.name=$("#sn").value; if(sig)SUP.sig=sig; toast("Saved"); tabDetails(tb); }catch(e){$("#serr").textContent=errText(e);} };
 }
 function tabPw(tb){
-  tb.innerHTML=`<div class="field"><label class="lbl">New password</label><input type="password" id="np" autocomplete="new-password" placeholder="4+ characters"></div>
+  tb.innerHTML=`<div class="field"><label class="lbl" for="np">New password</label><input type="password" id="np" autocomplete="new-password" placeholder="8+ characters"></div>
     <div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Change password</button>`;
   $("#sv").onclick=async()=>{ try{ const n=$("#np").value; await rpc("fl_set_password",{p_old:adminPw,p_new:n}); adminPw=n; toast("Password changed"); $("#np").value=""; }catch(e){$("#perr").textContent=errText(e);} };
 }
