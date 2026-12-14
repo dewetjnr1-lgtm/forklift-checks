@@ -1,3 +1,4 @@
+-- NOTE: this is the first version. Apply supabase/migrations/002_review_fixes.sql after it (it replaces several functions). Live DB has both.
 -- Snapshot of the live `forklift` backend (Supabase project lzjbfxjqalnrpurttbld), taken 2026-12-14 after the security fixes.
 -- Recovery copy only: the live database is the source of truth. Touches nothing outside the `forklift` schema and the `fl_*` functions.
 create schema if not exists forklift;

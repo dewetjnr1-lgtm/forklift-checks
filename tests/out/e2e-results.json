@@ -95,6 +95,11 @@
   "info": ""
  },
  {
+  "name": "a leak alone (or charger action needed) counts as a failure with tag-out question",
+  "ok": true,
+  "info": ""
+ },
+ {
   "name": "battery 999 and hours -5 refused",
   "ok": true,
   "info": ""
@@ -347,17 +352,17 @@
  {
   "name": "PDF (4 weeks, first page empty) downloaded",
   "ok": true,
-  "info": "520890"
+  "info": "520889"
  },
  {
   "name": "PDF (failure week) downloaded",
   "ok": true,
-  "info": "428044"
+  "info": "428043"
  },
  {
   "name": "export has the check, its signature and the sign-off",
   "ok": true,
-  "info": "{'exported_at': '2026-12-14T14:46:00.444Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
+  "info": "{'exported_at': '2026-12-14T14:57:26.323Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
  },
  {
   "name": "supervisor edit drops operator signature",
@@ -367,11 +372,11 @@
  {
   "name": "edit trail keeps the old answers and says it was signed",
   "ok": true,
-  "info": "[{'at': '2026-12-14T14:46:00.669216+00:00', 'reason': 'e2e edit', 'was_signed': "
+  "info": "[{'at': '2026-12-14T14:57:26.518045+00:00', 'reason': 'e2e edit', 'was_signed': "
  },
  {
   "name": "no page errors",
-  "ok": false,
-  "info": "['Failed to load resource: the server responded with a status of 400 ()']"
+  "ok": true,
+  "info": "[]"
  }
 ]

@@ -84,6 +84,7 @@ with sync_playwright() as p:
     ok("offline: form entries kept", page.evaluate("missing().length===0 && whoName()==='ZZ Test Face' && F.items.tynes.faults[0]==='Crack'"))
     page.goto(BASE); page.wait_for_selector("#who")
     ok("reload restores the entries (draft saved on the phone)", page.evaluate("missing().length===0 && whoName()==='ZZ Test Face' && F.items.tynes.faults[0]==='Crack'"), page.evaluate("missing().join(',')"))
+    ok("a leak alone (or charger action needed) counts as a failure with tag-out question", page.evaluate("(()=>{const a=F.leaks.brake.l,c=F.charge.charger;F.leaks.brake.l='Major';const r1=isFail()&&buildPayload().payload.failure!==null;F.leaks.brake.l=a;F.charge.charger='x';const r2=isFail()&&buildPayload().payload.issues.some(x=>x.startsWith('Charger'));F.charge.charger=c;return r1&&r2})()"))
     ok("battery 999 and hours -5 refused", page.evaluate("(()=>{const a=F.charge.pct,b=F.charge.hours;F.charge.pct='999';F.charge.hours='-5';const m=missing().length>0;F.charge.pct=a;F.charge.hours=b;return m})()"))
     # ---- DAY ROLLOVER + someone-else-finished (client reacts when the phone wakes up)
     def fake(day=None,checked=None):

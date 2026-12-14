@@ -110,6 +110,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .screen .when{margin-top:8px;color:var(--muted);font-size:1rem}
 .tick{width:92px;height:92px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto}
 .tick svg{width:52px;height:52px}
+.tick.warnTick{background:var(--red)}
+.two>.field{min-width:0}
+input[type=date]{min-width:0;max-width:100%}
+.top .tel{min-height:44px;display:inline-flex;align-items:center}
+body:has(.ov.show) .bottom{display:none}
 .badge{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:.8rem}
 .foot{text-align:center;margin-top:28px}
 
@@ -223,7 +228,7 @@ async function rpc(fn, args={}){
   if(j&&typeof j==="object"&&!Array.isArray(j)&&j.fail) throw new Error(j.fail);
   return j;
 }
-const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 8 characters.",unknown_name:"That name is not on the list. Ask the supervisor to add it.",range_too_long:"Pick a range of 400 days or less.",bad_name:"Enter a name.",no_password_set:"No password set yet.",bad_pin:"Wrong PIN.",bad_pin_format:"PIN must be 4 digits.",bad_signature:"Please draw your signature first.",auth_required:"Please sign again.",not_signed:"No signature on file yet.",no_supervisor:"Set the supervisor name and signature under Details first."};
+const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",locked_day:"Locked for today. Ask your supervisor to reset you.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 8 characters.",unknown_name:"That name is not on the list. Ask the supervisor to add it.",range_too_long:"Pick a range of 400 days or less.",bad_name:"Enter a name.",no_password_set:"No password set yet.",bad_pin:"Wrong PIN.",bad_pin_format:"PIN must be 4 digits.",bad_signature:"Please draw your signature first.",auth_required:"Please sign again.",not_signed:"No signature on file yet.",no_supervisor:"Set the supervisor name and signature under Details first."};
 const errText = e => ERR[e.message] || "Something went wrong. Try again.";
 
 /* ---------- state ---------- */
@@ -265,14 +270,14 @@ function supLink(){ const n=(S.open_faults||[]).length; return `<button class="l
 function showLocked(justDone){
   $("#bottom").classList.add("hidden");
   $("#app").innerHTML = `
+  ${(S.open_faults||[]).length||S.has_issue?faultBox():""}
   <div class="card screen">
-    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
+    <div class="tick ${(S.open_faults||[]).length||S.has_issue?"warnTick":""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
     <div class="big">${justDone?"Check<br>submitted":"Already checked<br>today"}</div>
     <div class="who">${esc(S.operator)}</div>
     <div class="when">${S.submitted_at?esc(fmtTime(S.submitted_at))+" · ":""}${esc(fmtDate(S.today))}</div>
     ${S.edited?'<div class="badge">Updated by supervisor</div>':""}
   </div>
-  ${faultBox()}
   <div class="foot">${supLink()}<br><button class="link" onclick="adminOpen('edit')">Supervisor: change today’s check</button></div>`;
 }
 
@@ -285,6 +290,7 @@ function startForm(prefill){
 }
 
 function isX(){ return SECTIONS.some(s=>F.items[s.k].s==="x"); }
+function isFail(){ return isX() || LEAKS.some(l=>F.leaks[l.k].l!=="None") || F.charge.charger==="x"; }
 function answered(){ return SECTIONS.filter(s=>F.items[s.k].s).length; }
 function whoName(){ return (F.who==="__other"?F.whoOther:F.who).trim(); }
 
@@ -302,9 +308,9 @@ function renderForm(){
     <label class="lbl" for="who">Who is checking?</label>
     <select id="who">${opts}</select>${S.operators.length?"":'<div class="err" style="display:block">No names yet. Ask the supervisor to add the operators (Supervisor link below).</div>'}
     ${F.who&&F.who!=="__other"&&isSigned(F.who)?'<button class="link" id="chgSig" style="padding:6px 0 0">Change my signature / PIN</button>':""}
-    <input type="text" id="whoOther" class="${F.who==="__other"?"":"hidden"}" style="margin-top:8px" placeholder="Type your full name" value="${esc(F.whoOther)}" maxlength="40" autocomplete="name">
+    <input type="text" id="whoOther" class="${F.who==="__other"?"":"hidden"}" style="margin-top:8px" aria-label="Your full name" placeholder="Type your full name" value="${esc(F.whoOther)}" maxlength="40" autocomplete="name">
   </div>`;
-  h += `<div class="progress"><div style="flex:1"><div><b>${done} of ${total}</b> sections checked</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+  h += `<div class="progress"><div style="flex:1"><div><b>${done} of ${total}</b> checks answered</div><div class="bar"><i style="width:${pct}%"></i></div></div>
     <button class="btn ghost sm" id="allOk">✓ All OK</button></div>`;
 
   SECTIONS.forEach((s,i)=>{
@@ -346,11 +352,11 @@ function renderForm(){
     <div class="body"><div class="desc"><p>Leave as None if nothing is leaking.</p></div>
     ${LEAKS.map(l=>{const v=F.leaks[l.k];return `<div class="leakrow"><div class="t">${esc(l.t)}</div>
       <div class="seg four">${LEVELS.map(x=>`<button class="${x==="None"?"ok":x==="Major"?"x":"amb"} ${v.l===x?"on":""}" data-leak="${l.k}:${x}">${x}</button>`).join("")}</div>
-      ${v.l!=="None"?`<input type="text" style="margin-top:8px" data-loc="${l.k}" placeholder="Where is it leaking from?" value="${esc(v.loc)}" maxlength="120">`:""}</div>`}).join("")}
+      ${v.l!=="None"?`<input type="text" style="margin-top:8px" data-loc="${l.k}" aria-label="Where is the leak from" placeholder="Where is it leaking from?" value="${esc(v.loc)}" maxlength="120">`:""}</div>`}).join("")}
     </div></div>`;
 
   /* failure */
-  if(isX()){
+  if(isFail()){
     const f=F.failure;
     h += `<div class="warn"><h3>Failed inspection</h3><p>Tag the forklift out and report to the Supervisor / Manager for repair.</p>
       <div class="field"><label class="lbl" for="fExtra">Anything else to add</label><textarea id="fExtra" placeholder="Extra details about the issue(s)">${esc(f.extra)}</textarea></div>
@@ -371,7 +377,7 @@ function missing(){
   else if(!(Number(F.charge.pct)>=0&&Number(F.charge.pct)<=100)) m.push("battery % between 0 and 100");
   else if(!(Number(F.charge.hours)>=0)) m.push("hours meter (0 or more)");
   SECTIONS.forEach(s=>{const it=F.items[s.k]; if(it.s==="x"&&!it.faults.length&&!it.note.trim()) m.push("fault for "+s.t.toLowerCase());});
-  if(isX()&&!F.failure.tagged) m.push("tagged out answer");
+  if(isFail()&&!F.failure.tagged) m.push("tagged out answer");
   return m;
 }
 let subErr="";
@@ -412,8 +418,8 @@ function bindForm(){
   bi("#cPct",v=>F.charge.pct=v); bi("#cHrs",v=>F.charge.hours=v); bi("#cRe",v=>F.charge.recharge=v);
   bi("#fExtra",v=>F.failure.extra=v); bi("#reason",v=>F.reason=v);
   document.querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>{F.charge.charger=b.dataset.chg; renderForm(); updateBottom();});
-  document.querySelectorAll("[data-leak]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.leak.split(":"); F.leaks[k].l=v; if(v==="None")F.leaks[k].loc=""; renderForm();});
-  document.querySelectorAll("[data-loc]").forEach(i=>i.oninput=()=>F.leaks[i.dataset.loc].loc=i.value);
+  document.querySelectorAll("[data-leak]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.leak.split(":"); F.leaks[k].l=v; if(v==="None")F.leaks[k].loc=""; renderForm(); updateBottom();});
+  document.querySelectorAll("[data-loc]").forEach(i=>i.oninput=()=>{F.leaks[i.dataset.loc].loc=i.value; updateBottom();});
   document.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{F.failure.tagged=b.dataset.tag; if(!F.failure.time)F.failure.time=nowHHMM(); renderForm(); updateBottom();});
 }
 
@@ -422,8 +428,9 @@ function buildPayload(){
   SECTIONS.forEach(s=>{const it=F.items[s.k]; items[s.k]={s:it.s,faults:it.faults,note:it.note.trim()};
     if(it.s==="x") issues.push(s.t+": "+[...it.faults,it.note.trim()].filter(Boolean).join(", "));});
   const leaks={}; LEAKS.forEach(l=>{const v=F.leaks[l.k]; leaks[l.k]={l:v.l,loc:v.loc.trim()}; if(v.l!=="None") issues.push(l.t+" leak ("+v.l.toLowerCase()+")"+(v.loc.trim()?": "+v.loc.trim():""));});
-  const hasIssue = isX() || LEAKS.some(l=>F.leaks[l.k].l!=="None") || F.charge.charger==="x";
-  const failure = isX()? {summary:issues.join("; "), extra:F.failure.extra.trim(), tagged_out:F.failure.tagged==="yes", tagged_time:F.failure.time||nowHHMM(), tagged_by:whoName()} : null;
+  const hasIssue = isFail();
+  if(F.charge.charger==="x") issues.push("Charger / cable: action needed");
+  const failure = hasIssue? {summary:issues.join("; "), extra:F.failure.extra.trim(), tagged_out:F.failure.tagged==="yes", tagged_time:F.failure.time||nowHHMM(), tagged_by:whoName()} : null;
   return {payload:{v:1,items,charge:{pct:Number(F.charge.pct),hours:Number(F.charge.hours),charger:F.charge.charger,recharge:F.charge.recharge},leaks,failure,issues}, hasIssue};
 }
 
@@ -586,7 +593,7 @@ function adminOpen(intent){
   if(adminPw){ intent==="edit"?goEdit():adminMenu(); return; }
   if(!S.password_set){ setupPw(); return; }
   sheet.innerHTML=`<h2>Supervisor</h2><div class="sub2">Enter the supervisor password.</div>
-    <input type="password" id="pw" placeholder="Password" autocomplete="current-password">
+    <input type="password" id="pw" aria-label="Supervisor password" placeholder="Password" autocomplete="current-password">
     <div class="err" role="alert" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Continue</button></div>`;
   ov.classList.add("show"); setTimeout(()=>$("#pw").focus(),50);
@@ -598,7 +605,7 @@ function adminOpen(intent){
 }
 function setupPw(){
   sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check and open the register.</div>
-    <input type="password" id="np" placeholder="New password (8+ characters)" autocomplete="new-password">
+    <input type="password" id="np" aria-label="New password" placeholder="New password (8+ characters)" autocomplete="new-password">
     <div class="err" role="alert" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save password</button></div>`;
   ov.classList.add("show");
@@ -756,7 +763,7 @@ async function makePdf(btn){
       row("Time recharged",txt(r=>r.payload.charge?.recharge||"-"));
       row("Operating hours / meter",txt(r=>r.payload.charge?.hours));
       LEAKS.forEach(l=>row("Leak: "+l.t,(r,cx,yy,h)=>{ const v=(r.payload.leaks||{})[l.k]||{l:"None"}; doc.setFont("helvetica",v.l==="None"?"normal":"bold"); doc.setFontSize(8); doc.setTextColor(...(v.l==="None"?INK:[198,40,40])); doc.text(v.l,cx+cw/2,yy+h/2+1.2,{align:"center"}); }));
-      row("Operator",(r,cx,yy,h)=>{doc.setTextColor(...INK);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(r.operator,cx+cw/2,yy+h/2+1.2,{align:"center",maxWidth:cw-2});});
+      row("Operator",(r,cx,yy,h)=>{doc.setTextColor(...INK);doc.setFont("helvetica","normal");doc.setFontSize(8);{ let fs=8; doc.setFontSize(fs); while(fs>5&&doc.getTextWidth(r.operator)>cw-2){fs-=.5;doc.setFontSize(fs);} doc.text(r.operator,cx+cw/2,yy+h/2+1.2,{align:"center"}); } });
       row("Operator signature",(r,cx,yy,h)=>{ if(r.signature){ try{ const p=doc.getImageProperties(r.signature); let ih=h-1.2, iw=ih*p.width/p.height; if(iw>cw-3){iw=cw-3;ih=iw*p.height/p.width;} doc.addImage(r.signature,"PNG",cx+(cw-iw)/2,yy+(h-ih)/2,iw,ih);}catch(e){} } else { doc.setTextColor(170);doc.setFontSize(6.5);doc.setFont("helvetica","normal");doc.text(r.edited?"supervisor entry":"-",cx+cw/2,yy+h/2+1,{align:"center"}); } },{h:11});
       // sign-off
       y+=3; const sg=sob[w];
@@ -766,11 +773,16 @@ async function makePdf(btn){
       // failure report
       const fails=days.map(d=>by[d]).filter(r=>r&&r.has_issue);
       if(fails.length){
-        y+=10; doc.setFillColor(198,40,40); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("FAILURE REPORT: forklift to be tagged out and reported for repair",X+2,y+3.5); y+=10;
-        fails.forEach(r=>{ if(y>196){doc.addPage();y=14;} doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.text(dShort(r.date)+" · "+r.operator,X,y);
-          doc.setFont("helvetica","normal"); const f=r.payload.failure; const lines=doc.splitTextToSize((r.payload.issues||[]).join("; ")+(f?.extra?" | "+f.extra:""),170); doc.text(lines,X+55,y);
-          const t=f?(f.tagged_out?"Tagged out "+f.tagged_time+" by "+(f.tagged_by||r.operator):"Not tagged out"):""; doc.text(t,X+228,y,{maxWidth:49});
-          y+=Math.max(lines.length*3.6,4); if(r.resolved_at){ doc.setTextColor(...G); doc.text("Returned to service by "+r.resolved_by+" on "+new Date(r.resolved_at).toLocaleDateString("en-AU",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"})+(r.resolved_note?": "+r.resolved_note:""),X+55,y); y+=4; } else { doc.setTextColor(198,40,40); doc.text("Not yet returned to service",X+55,y); y+=4; } y+=1.5; });
+        const contPage=()=>{ doc.addPage(); doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("Forklift pre-start register · week commencing "+dShort(w)+" · Branch: "+(S.branch||"-")+" · Forklift ID: "+(S.forklift_id||"-")+" · failure report (continued)",X,12); y=20; };
+        y+=10; if(y+8>200) contPage();
+        doc.setFillColor(198,40,40); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("FAILURE REPORT: forklift to be tagged out and reported for repair",X+2,y+3.5); y+=10;
+        fails.forEach(r=>{
+          const f=r.payload.failure, lines=doc.splitTextToSize((r.payload.issues||[]).join("; ")+(f?.extra?" | "+f.extra:""),Wd-8);
+          if(y+lines.length*3.6+4>204) contPage();
+          doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.text(doc.splitTextToSize(dShort(r.date)+" · "+r.operator,150)[0],X,y);
+          doc.setFont("helvetica","normal"); const t=f?(f.tagged_out?"Tagged out "+f.tagged_time+" by "+(f.tagged_by||r.operator):"Not tagged out"):""; doc.text(doc.splitTextToSize(t,100)[0],X+Wd,y,{align:"right"});
+          y+=4.2; doc.text(lines,X+4,y); y+=Math.max(lines.length*3.6,4);
+          if(r.resolved_at){ doc.setTextColor(...G); doc.text("Returned to service by "+r.resolved_by+" on "+new Date(r.resolved_at).toLocaleDateString("en-AU",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"})+(r.resolved_note?": "+r.resolved_note:""),X+4,y); y+=4; } else { doc.setTextColor(198,40,40); doc.text("Not yet returned to service",X+4,y); y+=4; } y+=2; });
       }
       doc.setTextColor(140); doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.text("Generated "+new Date().toLocaleString("en-AU",{timeZone:TZ})+" · Signatures are stamped by the operator at submission (PIN / Face ID). Keep with forklift records.",X,205);
     });
@@ -781,8 +793,8 @@ async function makePdf(btn){
 }
 
 function tabPeople(tb){
-  tb.innerHTML=`<div class="sub2">One name per line. New names typed by operators are added automatically. Removing a name also removes their signature.</div>
-    <textarea id="names" style="min-height:130px">${esc(names().join("\n"))}</textarea><div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Save names</button>
+  tb.innerHTML=`<div class="sub2">One name per line. Only names listed here can sign in, so add each operator before their first check. Removing a name also removes their signature.</div>
+    <textarea id="names" aria-label="Operator names, one per line" style="min-height:130px">${esc(names().join("\n"))}</textarea><div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Save names</button>
     <div class="wk">Signatures</div>
     ${S.operators.map(o=>`<div class="hrow"><button style="cursor:default"><span class="d">${esc(o.n)}</span>${o.s?`<span class="row"><span class="pill ok">Signed</span><span class="link" data-reset="${esc(o.n)}">Reset</span></span>`:'<span class="pill">Not signed</span>'}</button></div>`).join("")||'<div class="hint">No names yet.</div>'}
     <div class="hint">Reset clears a person’s signature, PIN and Face ID so they can sign again.</div>`;

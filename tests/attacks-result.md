@@ -35,7 +35,7 @@
 | PASS | H status never leaks signature/pin | ['today', 'branch', 'edited', 'checked', 'operator', 'has_issue', 'operators', 'forklift_id', 'open_faults', 'password_set', 'submitted_at'] |
 | PASS | D PIN lock after 5 wrong tries | ['bad_pin', 'bad_pin', 'bad_pin', 'bad_pin', 'bad_pin', 'locked', 'locked'] |
 | PASS | D correct PIN refused while locked | locked |
-| PASS | D lock is per person (A still fine) | {'ok': True, 'token': 'ZZ Test A/1797259832/d0d88d4f9427af70f46917b8412749a7eb078147b6b06bef39d9ea7c668884c3'} |
+| PASS | D lock is per person (A still fine) | {'ok': True, 'token': 'ZZ Test A/1797260769/7853b00e233f98272d81b4ffcecf5d95539ecfb43fadf4d2a373c412f941b418'} |
 | PASS | G takeover without old password refused | bad_password |
 | PASS | E fl_admin_today wrong password refused | bad_password |
 | PASS | E fl_admin_history wrong password refused | bad_password |
