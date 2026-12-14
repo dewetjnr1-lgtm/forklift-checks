@@ -48,4 +48,4 @@ Daily NFC forklift checklist. One check a day, signed with a saved signature, wi
 - Printing or viewing one single day as its own page (the Register expands a day on screen; the PDF is per week).
 - A shared supervisor lockout: eight wrong passwords in 10 minutes lock the supervisor for 10 minutes, and anyone with the link could trigger that. If it happens, wait 10 minutes.
 - Names not yet signed ("new") can be claimed by whoever signs first. Supervisor → People → Reset fixes it.
-- Install to the home screen and offline start-up are built but only provable on the deployed page.
+- Install to the home screen on a real phone (the service worker and offline start-up were proven on the live page in Chrome).

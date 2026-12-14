@@ -1,0 +1,1 @@
+Live check 2026-12-15: service worker controls the page, manifest 200, offline reload shows the app shell and "No signal. Check your connection and try again."
