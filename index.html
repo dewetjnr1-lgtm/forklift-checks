@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1d12">
+<title>Forklift Pre-start Check · Concrete Hire</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0c7039; --green-2:#01ae4e; --ink:#0d1d12; --ink-2:#08120c;
+  --text:#3e3e40; --muted:#6b6f6c; --line:#e1e4e2; --bg:#f0f0f0; --card:#fff;
+  --red:#c62828; --red-bg:#fdecec; --amber:#b26a00; --amber-bg:#fff4e0; --ok-bg:#e6f5ec;
+  --r:6px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;font-family:Archivo,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:680px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:34px;display:block}
+.top .tel{font-weight:700;font-size:.9rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.band{background:var(--ink);color:#fff}
+.band .in{max-width:680px;margin:0 auto;padding:22px 16px 20px}
+.band h1{margin:0;font-size:1.55rem;line-height:1.1;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.band h1 em{color:var(--green-2);font-style:italic}
+.band .sub{margin-top:8px;font-size:.95rem;color:#c9d6cd}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+main{max-width:680px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+label.lbl{display:block;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);margin-bottom:6px}
+select,input[type=text],input[type=number],input[type=time],input[type=password],textarea{width:100%;border:1.5px solid #c9cfcb;border-radius:var(--r);padding:12px;background:#fff;font-size:1rem;min-height:48px}
+textarea{min-height:76px;resize:vertical}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230d1d12' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(1,174,78,.2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r);padding:14px 20px;font-weight:700;font-size:1rem;cursor:pointer;background:var(--green);color:#fff;min-height:50px}
+.btn:active{background:#095a2e}
+.btn.block{width:100%}
+.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn.dark{background:var(--ink)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:.9rem}
+.btn:disabled{background:#b9c2bc;color:#fff;cursor:not-allowed}
+.link{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;padding:8px;cursor:pointer;font-size:.9rem}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.progress{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.progress b{color:var(--ink)}
+.bar{height:6px;background:#dfe3e0;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green-2);width:0;transition:width .25s}
+
+/* ribbons */
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.sec.bad{border-color:#e7a3a3}
+.rib{width:100%;display:flex;align-items:center;gap:12px;padding:14px;background:none;border:0;text-align:left;cursor:pointer;min-height:56px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.sec.done .num{background:var(--green)}
+.sec.bad .num{background:var(--red)}
+.rt{flex:1;font-weight:700;color:var(--ink);line-height:1.2}
+.pill{flex:none;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:#eceeed;color:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--green)}
+.pill.x{background:var(--red-bg);color:var(--red)}
+.pill.na{background:#e9ecf3;color:#4a5578}
+.chev{flex:none;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px 2px}
+.sec.open .chev{transform:rotate(-135deg);margin-bottom:-4px}
+.body{display:none;padding:0 14px 16px}
+.sec.open .body{display:block}
+.desc{font-size:.92rem;line-height:1.45;color:var(--text);margin:0 0 12px;padding-top:2px;border-top:1px solid var(--line);padding-top:12px}
+.desc p{margin:0 0 6px}
+.seg{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg.four{grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:52px;border-radius:var(--r);border:2px solid #cfd5d1;background:#fff;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink)}
+.seg button.on.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.on.x{background:var(--red);border-color:var(--red);color:#fff}
+.seg button.on.na{background:#4a5578;border-color:#4a5578;color:#fff}
+.seg button.on.amb{background:var(--amber);border-color:var(--amber);color:#fff}
+.seg.four button{font-size:.85rem;min-height:46px}
+.fault{margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-bg);color:var(--red);border:1px solid #efb9b9;border-radius:99px;padding:5px 6px 5px 11px;font-size:.85rem;font-weight:700}
+.tag button{border:0;background:var(--red);color:#fff;width:20px;height:20px;border-radius:50%;line-height:1;cursor:pointer;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.hint{font-size:.82rem;color:var(--muted);margin-top:4px}
+.leakrow{padding:12px 0;border-top:1px solid var(--line)}
+.leakrow:first-of-type{border-top:0;padding-top:0}
+.leakrow .t{font-weight:700;color:var(--ink);margin-bottom:8px;font-size:.92rem}
+.warn{background:var(--red-bg);border:1.5px solid #e7a3a3;border-radius:var(--r);padding:14px;margin-bottom:12px}
+.warn h3{margin:0 0 6px;color:var(--red);text-transform:uppercase;font-size:1rem;font-weight:800}
+.warn p{margin:0 0 10px;font-size:.92rem}
+
+/* footer bar */
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.bottom .in{max-width:680px;margin:0 auto}
+.bottom .note{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:6px;min-height:1em}
+
+/* big status screens */
+.screen{text-align:center;padding:36px 8px 12px}
+.screen .big{font-size:clamp(2.4rem,11vw,3.6rem);line-height:1;font-weight:800;text-transform:uppercase;color:var(--ink);margin:18px 0 14px;letter-spacing:-.01em}
+.screen .who{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:700;color:var(--green)}
+.screen .when{margin-top:8px;color:var(--muted);font-size:1rem}
+.tick{width:92px;height:92px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto}
+.tick svg{width:52px;height:52px}
+.badge{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:.8rem}
+.foot{text-align:center;margin-top:28px}
+
+/* modal / sheet */
+.ov{position:fixed;inset:0;background:rgba(8,18,12,.6);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:var(--r)}}
+.sheet h2{margin:0 0 4px;color:var(--ink);text-transform:uppercase;font-size:1.2rem;font-weight:800}
+.sheet .sub2{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.err{color:var(--red);font-weight:700;font-size:.9rem;margin:8px 0;min-height:1.2em}
+.tabs{display:flex;gap:6px;margin:12px 0;overflow:auto}
+.tabs button{flex:none;border:0;background:#eceeed;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff}
+.hrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.hrow>button{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;background:none;border:0;text-align:left;cursor:pointer;min-height:52px}
+.hrow .d{font-weight:700;color:var(--ink)}
+.hrow .n{font-size:.85rem;color:var(--muted)}
+.hrow .det{display:none;padding:0 12px 12px;font-size:.88rem;border-top:1px solid var(--line)}
+.hrow.open .det{display:block}
+.det ul{margin:8px 0 0;padding-left:18px}
+.hidden{display:none!important}
+.spin{padding:60px 0;text-align:center;color:var(--muted);font-weight:600}
+.banner{background:var(--amber-bg);border:1.5px solid #f0c987;color:var(--amber);border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:12px;font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:.9rem;z-index:80;display:none}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <img src="logo.webp" alt="Concrete Hire">
+  <a class="tel" href="tel:1300048521">1300 048 521</a>
+</div></header>
+<section class="band"><div class="in">
+  <h1>Forklift <em>pre-start</em> check</h1>
+  <div class="sub" id="dateLine">&nbsp;</div>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<main id="app"><div class="spin">Loading…</div></main>
+
+<div class="bottom hidden" id="bottom"><div class="in">
+  <div class="note" id="bnote"></div>
+  <button class="btn block" id="submitBtn">Submit today’s check</button>
+</div></div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL = "https://lzjbfxjqalnrpurttbld.supabase.co";
+const SB_KEY = "sb_publishable_ACJdeYXtkMsmZyuZjyNlkg_khVsRjH9";
+
+/* ---------- the checklist (from the paper form) ---------- */
+const SECTIONS = [
+  {k:"tyres", t:"Tyres", d:["Check tyres and rims for wear and damage, check tyre pressure (if applicable)."],
+   f:["Worn tyre","Cut / damaged tyre","Low pressure","Damaged rim"]},
+  {k:"hyd", t:"Hydraulics, battery & brakes", d:["Check hydraulic oil and brake fluid for level and leaks.","Check battery is secure, charge level is adequate, and battery cables/terminals are undamaged with no leaks or corrosion.","Check charger cable and plug for damage."],
+   f:["Hydraulic oil low","Hydraulic leak","Brake fluid low","Brake fluid leak","Battery not secure","Battery cable / terminal damaged","Corrosion","Charger cable / plug damaged"]},
+  {k:"struct", t:"Structure", d:["Check for cracks, bends, dents, distortion or broken parts.","Check apron and guards are intact and secure. Check load backrest."],
+   f:["Crack","Bend / dent","Broken part","Apron / guard loose or missing","Load backrest damaged"]},
+  {k:"tynes", t:"Tynes", d:["Check for excessive wear, damage or cracks. Locking pins in place."],
+   f:["Excessive wear","Crack","Bent tyne","Locking pin missing"]},
+  {k:"attach", t:"Attachments", d:["Check for excessive wear, damage or cracks. Locking pins in place."],
+   f:["Excessive wear","Damage","Crack","Locking pin missing"]},
+  {k:"mast", t:"Mast", d:["Check for signs of wear to the ram, lift chains and guides."],
+   f:["Ram worn / leaking","Lift chain worn","Guide worn","Mast noisy / rough"]},
+  {k:"batt", t:"Battery & charging", d:["Check battery charge indicator.","Inspect battery, cables and connectors for damage, leaks or corrosion. Confirm battery is secure.","Check charger is undamaged and charging area is clear."],
+   f:["Low charge","Battery / cable damaged","Leak","Charger damaged","Charging area not clear"]},
+  {k:"ctrl", t:"Controls", d:["Pre-start: check seat condition and adjustment. Check controls are clearly marked, mirrors are secure and properly adjusted. Seat belt is in good working order.","Start-up: check all levers / pedals / steering wheel operate correctly."],
+   f:["Seat damaged","Seat belt faulty","Mirror loose","Controls not marked","Lever / pedal fault","Steering fault"]},
+  {k:"plate", t:"Capacity / load plate", d:["Check load-capacity plate if fitted, legible and correct.","Check safe working load (include when travelling, tilted and lifting)."],
+   f:["Plate missing","Plate not legible","Plate incorrect"]},
+  {k:"safety", t:"Safety & warning devices", d:["Check brakes, lights, beacons, buzzers, horn and emergency stop (if fitted) are working."],
+   f:["Brakes","Lights","Beacon","Buzzer","Horn","Emergency stop"]}
+];
+const LEAKS = [{k:"oil",t:"Hydraulic oil"},{k:"batt",t:"Battery electrolyte / battery damage"},{k:"brake",t:"Brake fluid"}];
+const LEVELS = ["None","Weep","Minor","Major"];
+
+/* ---------- tiny helpers ---------- */
+const $ = s => document.querySelector(s);
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TZ = "Australia/Perth";
+const fmtDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtTime = ts => new Date(ts).toLocaleTimeString("en-AU",{timeZone:TZ,hour:"numeric",minute:"2-digit"}).replace(/\s?([ap])m/i,(m,a)=>" "+a.toLowerCase()+"m");
+const nowHHMM = () => new Date().toLocaleTimeString("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2400)}
+
+async function rpc(fn, args={}){
+  let r;
+  try{
+    r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  }catch(e){ throw new Error("offline"); }
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j&&j.message)||"error");
+  return j;
+}
+const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 4 characters.",bad_name:"Enter a name.",no_password_set:"No password set yet."};
+const errText = e => ERR[e.message] || "Something went wrong. Try again.";
+
+/* ---------- state ---------- */
+let S = null;          // server status
+let F = null;          // form state
+let open = new Set();  // open ribbons
+let adminPw = null;    // kept in memory only
+let editMode = false;
+
+const blank = () => ({
+  who:"", whoOther:"",
+  items:Object.fromEntries(SECTIONS.map(s=>[s.k,{s:"",faults:[],note:""}])),
+  charge:{pct:"",charger:"",recharge:"",hours:""},
+  leaks:Object.fromEntries(LEAKS.map(l=>[l.k,{l:"None",loc:""}])),
+  failure:{extra:"",tagged:"",time:""},
+  reason:""
+});
+
+/* ---------- boot ---------- */
+async function boot(){
+  $("#app").innerHTML='<div class="spin">Loading…</div>';
+  $("#bottom").classList.add("hidden");
+  try{ S = await rpc("fl_status"); }
+  catch(e){ $("#app").innerHTML=`<div class="card"><b>${esc(errText(e))}</b><p><button class="btn" onclick="boot()">Try again</button></p></div>`; return; }
+  $("#dateLine").textContent = fmtDate(S.today);
+  $("#chips").innerHTML = [S.branch&&("Branch: "+S.branch), S.forklift_id&&("Forklift: "+S.forklift_id), "Electric"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+  editMode=false;
+  S.checked ? showLocked() : startForm();
+}
+
+/* ---------- already checked ---------- */
+function showLocked(justDone){
+  $("#bottom").classList.add("hidden");
+  $("#app").innerHTML = `
+  <div class="card screen">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
+    <div class="big">${justDone?"Check<br>submitted":"Already checked<br>today"}</div>
+    <div class="who">${esc(S.operator)}</div>
+    <div class="when">${S.submitted_at?esc(fmtTime(S.submitted_at))+" · ":""}${esc(fmtDate(S.today))}</div>
+    ${S.edited?'<div class="badge">Updated by supervisor</div>':""}
+  </div>
+  <div class="foot"><button class="link" onclick="adminOpen('edit')">Supervisor: change today’s check</button></div>`;
+}
+
+/* ---------- the form ---------- */
+function startForm(prefill){
+  F = prefill || blank();
+  if(!prefill){ F.who = store.get("fl_who")||""; if(F.who && !S.operators.includes(F.who)) F.who=""; }
+  open = new Set();
+  renderForm(); updateBottom();
+}
+
+function isX(){ return SECTIONS.some(s=>F.items[s.k].s==="x"); }
+function answered(){ return SECTIONS.filter(s=>F.items[s.k].s).length; }
+function whoName(){ return (F.who==="__other"?F.whoOther:F.who).trim(); }
+
+function renderForm(){
+  const done = answered(), total = SECTIONS.length;
+  const pct = Math.round(done/total*100);
+  const opts = ['<option value="">Select your name…</option>']
+    .concat(S.operators.map(n=>`<option value="${esc(n)}" ${F.who===n?"selected":""}>${esc(n)}</option>`))
+    .concat([`<option value="__other" ${F.who==="__other"?"selected":""}>Someone else (type name)…</option>`]).join("");
+
+  let h = "";
+  if(editMode) h += `<div class="banner">Supervisor edit. Saving replaces today’s check.</div>`;
+  h += `<div class="card">
+    <label class="lbl" for="who">Who is checking?</label>
+    <select id="who">${opts}</select>
+    <input type="text" id="whoOther" class="${F.who==="__other"?"":"hidden"}" style="margin-top:8px" placeholder="Type your full name" value="${esc(F.whoOther)}" maxlength="40" autocomplete="name">
+  </div>`;
+  h += `<div class="progress"><div style="flex:1"><div><b>${done} of ${total}</b> sections checked</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <button class="btn ghost sm" id="allOk">✓ All OK</button></div>`;
+
+  SECTIONS.forEach((s,i)=>{
+    const it = F.items[s.k], isOpen = open.has(s.k);
+    const pill = it.s==="ok"?'<span class="pill ok">OK</span>':it.s==="x"?'<span class="pill x">Action</span>':it.s==="na"?'<span class="pill na">N/A</span>':'<span class="pill">Tap</span>';
+    const avail = s.f.filter(x=>!it.faults.includes(x));
+    h += `<div class="sec ${it.s?"done":""} ${it.s==="x"?"bad":""} ${isOpen?"open":""}" data-k="${s.k}">
+      <button class="rib" data-rib="${s.k}"><span class="num">${i+1}</span><span class="rt">${esc(s.t)}</span>${pill}<span class="chev"></span></button>
+      <div class="body">
+        <div class="desc">${s.d.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+        <div class="seg">
+          <button class="ok ${it.s==="ok"?"on":""}" data-set="${s.k}:ok">✓ OK</button>
+          <button class="x ${it.s==="x"?"on":""}" data-set="${s.k}:x">✕ Action needed</button>
+          <button class="na ${it.s==="na"?"on":""}" data-set="${s.k}:na">N/A</button>
+        </div>
+        ${it.s==="x"?`<div class="fault">
+          <label class="lbl">What’s wrong?</label>
+          <select data-fault="${s.k}"><option value="">Pick a common fault…</option>${avail.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+          <div class="tags">${it.faults.map(x=>`<span class="tag">${esc(x)}<button data-untag="${s.k}:${esc(x)}" aria-label="Remove">×</button></span>`).join("")}</div>
+          <textarea data-note="${s.k}" placeholder="Add details (optional if you picked a fault)">${esc(it.note)}</textarea>
+        </div>`:""}
+      </div>
+    </div>`;
+  });
+
+  /* charging */
+  const c=F.charge, cDone = c.pct!==""&&c.hours!==""&&c.charger;
+  h += `<div class="sec ${cDone?"done":""} ${open.has("_chg")?"open":""}"><button class="rib" data-rib="_chg"><span class="num">11</span><span class="rt">Charging &amp; hours</span>${cDone?'<span class="pill ok">Done</span>':'<span class="pill">Tap</span>'}<span class="chev"></span></button>
+    <div class="body"><div class="desc"><p>Charge only in the dedicated charging area. Record recharge time and operating hours each day.</p></div>
+      <div class="two"><div class="field"><label class="lbl">Battery at start (%)</label><input type="number" inputmode="numeric" min="0" max="100" id="cPct" value="${esc(c.pct)}" placeholder="e.g. 85"></div>
+      <div class="field"><label class="lbl">Hours meter</label><input type="number" inputmode="decimal" step="0.1" min="0" id="cHrs" value="${esc(c.hours)}" placeholder="e.g. 1234.5"></div></div>
+      <div class="field"><label class="lbl">Charger / cable checked</label><div class="seg two"><button class="ok ${c.charger==="ok"?"on":""}" data-chg="ok">✓ OK</button><button class="x ${c.charger==="x"?"on":""}" data-chg="x">✕ Action needed</button></div></div>
+      <div class="field"><label class="lbl">Time last recharged (optional)</label><input type="time" id="cRe" value="${esc(c.recharge)}"></div>
+    </div></div>`;
+
+  /* leaks */
+  const lk = LEAKS.filter(l=>F.leaks[l.k].l!=="None").length;
+  h += `<div class="sec ${open.has("_leak")?"open":""} ${lk?"bad":"done"}"><button class="rib" data-rib="_leak"><span class="num">12</span><span class="rt">Leak report</span>${lk?`<span class="pill x">${lk} leak${lk>1?"s":""}</span>`:'<span class="pill ok">No leaks</span>'}<span class="chev"></span></button>
+    <div class="body"><div class="desc"><p>Leave as None if nothing is leaking.</p></div>
+    ${LEAKS.map(l=>{const v=F.leaks[l.k];return `<div class="leakrow"><div class="t">${esc(l.t)}</div>
+      <div class="seg four">${LEVELS.map(x=>`<button class="${x==="None"?"ok":x==="Major"?"x":"amb"} ${v.l===x?"on":""}" data-leak="${l.k}:${x}">${x}</button>`).join("")}</div>
+      ${v.l!=="None"?`<input type="text" style="margin-top:8px" data-loc="${l.k}" placeholder="Where is it leaking from?" value="${esc(v.loc)}" maxlength="120">`:""}</div>`}).join("")}
+    </div></div>`;
+
+  /* failure */
+  if(isX()){
+    const f=F.failure;
+    h += `<div class="warn"><h3>Failed inspection</h3><p>Tag the forklift out and report to the Supervisor / Manager for repair.</p>
+      <div class="field"><label class="lbl">Anything else to add</label><textarea id="fExtra" placeholder="Extra details about the issue(s)">${esc(f.extra)}</textarea></div>
+      <div class="field"><label class="lbl">Forklift tagged out?</label><div class="seg two"><button class="ok ${f.tagged==="yes"?"on":""}" data-tag="yes">Yes, tagged out</button><button class="x ${f.tagged==="no"?"on":""}" data-tag="no">Not yet</button></div></div>
+    </div>`;
+  }
+  if(editMode) h += `<div class="card"><label class="lbl">Reason for change (optional)</label><input type="text" id="reason" maxlength="200" value="${esc(F.reason)}" placeholder="e.g. Wrong name entered"></div>`;
+  h += `<div class="foot"><button class="link" onclick="adminOpen('menu')">Supervisor</button></div>`;
+  $("#app").innerHTML = h;
+  bindForm();
+}
+
+function missing(){
+  const m=[];
+  if(!whoName()) m.push("your name");
+  const left = SECTIONS.length-answered(); if(left) m.push(left+" section"+(left>1?"s":""));
+  if(F.charge.pct===""||F.charge.hours===""||!F.charge.charger) m.push("charging details");
+  SECTIONS.forEach(s=>{const it=F.items[s.k]; if(it.s==="x"&&!it.faults.length&&!it.note.trim()) m.push("fault for "+s.t.toLowerCase());});
+  if(isX()&&!F.failure.tagged) m.push("tagged out answer");
+  return m;
+}
+function updateBottom(){
+  const m = missing(), b=$("#bottom");
+  b.classList.remove("hidden");
+  $("#submitBtn").disabled = m.length>0;
+  $("#submitBtn").textContent = editMode?"Save changes":"Submit today’s check";
+  $("#bnote").textContent = m.length?("Still needed: "+m.join(", ")):"Ready to submit";
+}
+
+function bindForm(){
+  $("#who").onchange = e=>{F.who=e.target.value; store.set("fl_who",F.who==="__other"?"":F.who); $("#whoOther").classList.toggle("hidden",F.who!=="__other"); if(F.who==="__other")$("#whoOther").focus(); updateBottom();};
+  $("#whoOther").oninput = e=>{F.whoOther=e.target.value;updateBottom();};
+  $("#allOk").onclick = ()=>{
+    SECTIONS.forEach(s=>{const it=F.items[s.k]; if(!it.s){it.s="ok";}});
+    if(!F.charge.charger) F.charge.charger="ok";
+    open=new Set(["_chg"].filter(()=>F.charge.pct===""||F.charge.hours===""));
+    renderForm(); updateBottom(); window.scrollTo({top:0,behavior:"smooth"});
+  };
+  document.querySelectorAll("[data-rib]").forEach(b=>b.onclick=()=>{const k=b.dataset.rib; open.has(k)?open.delete(k):open.add(k); renderForm();});
+  document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{
+    const [k,v]=b.dataset.set.split(":"); const it=F.items[k]; it.s = it.s===v?"":v;
+    if(it.s!=="x"){it.faults=[];it.note="";}
+    if(it.s==="ok"||it.s==="na"){ open.delete(k); const nxt=SECTIONS.find(s=>!F.items[s.k].s); if(nxt) open.add(nxt.k); }
+    renderForm(); updateBottom();
+    if(it.s==="ok"||it.s==="na"){const el=document.querySelector(".sec.open"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"});}
+  });
+  document.querySelectorAll("[data-fault]").forEach(sel=>sel.onchange=()=>{ if(sel.value){F.items[sel.dataset.fault].faults.push(sel.value); renderForm(); updateBottom();} });
+  document.querySelectorAll("[data-untag]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.untag.split(/:(.+)/); const it=F.items[k]; it.faults=it.faults.filter(x=>x!==v.replace(/&amp;/g,"&")); renderForm(); updateBottom();});
+  document.querySelectorAll("[data-note]").forEach(t=>t.oninput=()=>{F.items[t.dataset.note].note=t.value; updateBottom();});
+  const bi=(id,fn)=>{const e=$(id); if(e) e.oninput=ev=>{fn(ev.target.value); updateBottom();};};
+  bi("#cPct",v=>F.charge.pct=v); bi("#cHrs",v=>F.charge.hours=v); bi("#cRe",v=>F.charge.recharge=v);
+  bi("#fExtra",v=>F.failure.extra=v); bi("#reason",v=>F.reason=v);
+  document.querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>{F.charge.charger=b.dataset.chg; renderForm(); updateBottom();});
+  document.querySelectorAll("[data-leak]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.leak.split(":"); F.leaks[k].l=v; if(v==="None")F.leaks[k].loc=""; renderForm();});
+  document.querySelectorAll("[data-loc]").forEach(i=>i.oninput=()=>F.leaks[i.dataset.loc].loc=i.value);
+  document.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{F.failure.tagged=b.dataset.tag; if(!F.failure.time)F.failure.time=nowHHMM(); renderForm(); updateBottom();});
+}
+
+function buildPayload(){
+  const items={}; const issues=[];
+  SECTIONS.forEach(s=>{const it=F.items[s.k]; items[s.k]={s:it.s,faults:it.faults,note:it.note.trim()};
+    if(it.s==="x") issues.push(s.t+": "+[...it.faults,it.note.trim()].filter(Boolean).join(", "));});
+  const leaks={}; LEAKS.forEach(l=>{const v=F.leaks[l.k]; leaks[l.k]={l:v.l,loc:v.loc.trim()}; if(v.l!=="None") issues.push(l.t+" leak ("+v.l.toLowerCase()+")"+(v.loc.trim()?": "+v.loc.trim():""));});
+  const hasIssue = isX() || LEAKS.some(l=>F.leaks[l.k].l!=="None") || F.charge.charger==="x";
+  const failure = isX()? {summary:issues.join("; "), extra:F.failure.extra.trim(), tagged_out:F.failure.tagged==="yes", tagged_time:F.failure.time||nowHHMM(), tagged_by:whoName()} : null;
+  return {payload:{v:1,items,charge:{pct:Number(F.charge.pct),hours:Number(F.charge.hours),charger:F.charge.charger,recharge:F.charge.recharge},leaks,failure,issues}, hasIssue};
+}
+
+$("#submitBtn").onclick = async ()=>{
+  const m=missing(); if(m.length){toast("Still needed: "+m[0]);return;}
+  const btn=$("#submitBtn"); btn.disabled=true; btn.textContent="Saving…";
+  const {payload,hasIssue}=buildPayload(); const name=whoName();
+  try{
+    if(editMode){
+      await rpc("fl_admin_save",{p_pw:adminPw,p_operator:name,p_payload:payload,p_has_issue:hasIssue,p_reason:F.reason});
+      toast("Changes saved"); await boot();
+    } else {
+      const r = await rpc("fl_submit",{p_operator:name,p_payload:payload,p_has_issue:hasIssue});
+      if(!r.ok){ toast("Someone just completed it"); await boot(); return; }
+      S = await rpc("fl_status"); showLocked(true); window.scrollTo(0,0);
+    }
+  }catch(e){ toast(errText(e)); updateBottom(); }
+};
+
+/* ---------- supervisor ---------- */
+const ov=$("#ov"), sheet=$("#sheet");
+function closeSheet(){ov.classList.remove("show");}
+ov.addEventListener("click",e=>{if(e.target===ov)closeSheet();});
+
+function adminOpen(intent){
+  if(adminPw){ intent==="edit"?goEdit():adminMenu(); return; }
+  if(!S.password_set){ setupPw(); return; }
+  sheet.innerHTML=`<h2>Supervisor</h2><div class="sub2">Enter the supervisor password.</div>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="perr"></div>
+    <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Continue</button></div>`;
+  ov.classList.add("show"); setTimeout(()=>$("#pw").focus(),50);
+  $("#pc").onclick=closeSheet;
+  const go=async()=>{ const pw=$("#pw").value; $("#pg").disabled=true;
+    try{ await rpc("fl_admin_login",{p_pw:pw}); adminPw=pw; intent==="edit"?goEdit():adminMenu(); }
+    catch(e){ $("#perr").textContent=errText(e); $("#pg").disabled=false; } };
+  $("#pg").onclick=go; $("#pw").onkeydown=e=>{if(e.key==="Enter")go();};
+}
+
+function setupPw(){
+  sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check.</div>
+    <input type="password" id="np" placeholder="New password (4+ characters)" autocomplete="new-password">
+    <div class="err" id="perr"></div>
+    <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save password</button></div>`;
+  ov.classList.add("show");
+  $("#pc").onclick=closeSheet;
+  $("#pg").onclick=async()=>{ const pw=$("#np").value;
+    try{ await rpc("fl_set_password",{p_old:"",p_new:pw}); S.password_set=true; adminPw=pw; adminMenu(); }
+    catch(e){ $("#perr").textContent=errText(e); } };
+}
+
+async function goEdit(){
+  closeSheet();
+  try{
+    const t = await rpc("fl_admin_today",{p_pw:adminPw});
+    editMode=true; const f=blank();
+    if(t){
+      const p=t.payload; f.who=S.operators.includes(t.operator)?t.operator:"__other"; f.whoOther=S.operators.includes(t.operator)?"":t.operator;
+      SECTIONS.forEach(s=>{const i=(p.items||{})[s.k]; if(i) f.items[s.k]={s:i.s||"",faults:i.faults||[],note:i.note||""};});
+      if(p.charge) f.charge={pct:String(p.charge.pct??""),hours:String(p.charge.hours??""),charger:p.charge.charger||"",recharge:p.charge.recharge||""};
+      LEAKS.forEach(l=>{const v=(p.leaks||{})[l.k]; if(v) f.leaks[l.k]={l:v.l||"None",loc:v.loc||""};});
+      if(p.failure) f.failure={extra:p.failure.extra||"",tagged:p.failure.tagged_out?"yes":"no",time:p.failure.tagged_time||""};
+    }
+    startForm(f); window.scrollTo(0,0);
+  }catch(e){ adminPw=null; toast(errText(e)); }
+}
+
+function adminMenu(tab="recent"){
+  ov.classList.add("show");
+  const tabs=[["recent","Recent"],["names","Names"],["details","Details"],["pw","Password"]];
+  sheet.innerHTML=`<div class="row"><h2>Supervisor</h2><button class="link" id="lo">Lock</button></div>
+    <button class="btn block ${editMode?"hidden":""}" id="edToday" style="margin:8px 0">${S.checked?"Change today’s check":"Enter today’s check"}</button>
+    <div class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${t}</button>`).join("")}</div>
+    <div id="tabBody"><div class="spin">Loading…</div></div>
+    <div style="margin-top:14px"><button class="btn ghost block" id="cl">Close</button></div>`;
+  $("#cl").onclick=closeSheet;
+  $("#lo").onclick=()=>{adminPw=null;closeSheet();toast("Locked");};
+  $("#edToday").onclick=goEdit;
+  sheet.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>adminMenu(b.dataset.tab));
+  const tb=$("#tabBody");
+  if(tab==="recent") tabRecent(tb); if(tab==="names") tabNames(tb); if(tab==="details") tabDetails(tb); if(tab==="pw") tabPw(tb);
+}
+async function tabRecent(tb){
+  try{
+    const rows = await rpc("fl_admin_history",{p_pw:adminPw,p_days:14});
+    const by = Object.fromEntries(rows.map(r=>[r.date,r])); let h="";
+    for(let i=0;i<14;i++){
+      const d=new Date(S.today+"T12:00:00"); d.setDate(d.getDate()-i);
+      const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      const r=by[iso], lbl=d.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+      if(!r){ h+=`<div class="hrow"><button style="cursor:default"><span><span class="d">${lbl}</span><div class="n">No check recorded</div></span><span class="pill">Missing</span></button></div>`; continue; }
+      const iss=(r.payload.issues||[]);
+      h+=`<div class="hrow"><button data-h><span><span class="d">${lbl}</span><div class="n">${esc(r.operator)} · ${esc(fmtTime(r.submitted_at))}${r.edited?" · edited":""}</div></span>${r.has_issue?'<span class="pill x">Issues</span>':'<span class="pill ok">All OK</span>'}</button>
+        <div class="det"><div style="padding-top:8px">Battery ${esc(r.payload.charge?.pct)}% · Hours ${esc(r.payload.charge?.hours)}${r.payload.charge?.recharge?" · Recharged "+esc(r.payload.charge.recharge):""}</div>
+        ${iss.length?`<ul>${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r.payload.failure?`<div style="margin-top:6px"><b>${r.payload.failure.tagged_out?"Tagged out at "+esc(r.payload.failure.tagged_time):"Not tagged out"}</b></div>`:""}`:'<div style="margin-top:6px">No faults reported.</div>'}</div></div>`;
+    }
+    tb.innerHTML=h; tb.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+  }catch(e){ tb.innerHTML=`<div class="err">${esc(errText(e))}</div>`; }
+}
+function tabNames(tb){
+  tb.innerHTML=`<div class="sub2">One name per line. These show in the dropdown. New names typed by operators are added automatically.</div>
+    <textarea id="names" style="min-height:160px">${esc(S.operators.join("\n"))}</textarea><div class="err" id="perr"></div><button class="btn block" id="sv">Save names</button>`;
+  $("#sv").onclick=async()=>{ try{ const n=$("#names").value.split("\n").map(x=>x.trim()).filter(Boolean); S.operators=await rpc("fl_admin_set_operators",{p_pw:adminPw,p_names:n}); toast("Names saved"); if(!editMode&&!S.checked)renderForm(); }catch(e){$("#perr").textContent=errText(e);} };
+}
+function tabDetails(tb){
+  tb.innerHTML=`<div class="field"><label class="lbl">Branch</label><input type="text" id="br" value="${esc(S.branch)}" maxlength="60"></div>
+    <div class="field"><label class="lbl">Forklift ID</label><input type="text" id="fid" value="${esc(S.forklift_id)}" maxlength="60"></div>
+    <div class="err" id="perr"></div><button class="btn block" id="sv">Save details</button>`;
+  $("#sv").onclick=async()=>{ try{ await rpc("fl_admin_set_details",{p_pw:adminPw,p_branch:$("#br").value,p_forklift_id:$("#fid").value}); S.branch=$("#br").value; S.forklift_id=$("#fid").value; $("#chips").innerHTML=[S.branch&&("Branch: "+S.branch),S.forklift_id&&("Forklift: "+S.forklift_id),"Electric"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join(""); toast("Saved"); }catch(e){$("#perr").textContent=errText(e);} };
+}
+function tabPw(tb){
+  tb.innerHTML=`<div class="field"><label class="lbl">New password</label><input type="password" id="np" autocomplete="new-password" placeholder="4+ characters"></div>
+    <div class="err" id="perr"></div><button class="btn block" id="sv">Change password</button>`;
+  $("#sv").onclick=async()=>{ try{ const n=$("#np").value; await rpc("fl_set_password",{p_old:adminPw,p_new:n}); adminPw=n; toast("Password changed"); $("#np").value=""; }catch(e){$("#perr").textContent=errText(e);} };
+}
+
+boot();
+</script>
+</body>
+</html>
