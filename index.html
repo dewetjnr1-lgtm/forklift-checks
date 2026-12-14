@@ -130,6 +130,17 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .spin{padding:60px 0;text-align:center;color:var(--muted);font-weight:600}
 .banner{background:var(--amber-bg);border:1.5px solid #f0c987;color:var(--amber);border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:12px;font-size:.92rem}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:.9rem;z-index:80;display:none}
+
+.pad{border:2px dashed #aab3ad;border-radius:var(--r);background:#fff;touch-action:none;width:100%;height:150px;display:block}
+.padwrap{position:relative}
+.padwrap .ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#b3bab5;font-weight:700;pointer-events:none}
+.pin{letter-spacing:.6em;text-align:center;font-size:1.6rem!important;font-weight:800}
+.alertbox{background:var(--red-bg);border:1.5px solid #e7a3a3;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--red);font-size:.92rem}
+.alertbox b{display:block;text-transform:uppercase;font-size:.85rem;margin-bottom:4px}
+.dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:.72rem;line-height:18px;padding:0 5px;margin-left:6px;font-weight:800}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px;font-weight:800;color:var(--ink);font-size:.85rem;text-transform:uppercase}
+.stamp{height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:2px}
+.sp{height:10px}
 </style>
 </head>
 <body>
@@ -203,7 +214,7 @@ async function rpc(fn, args={}){
   if(!r.ok) throw new Error((j&&j.message)||"error");
   return j;
 }
-const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 4 characters.",bad_name:"Enter a name.",no_password_set:"No password set yet."};
+const ERR = {bad_password:"Wrong password.",locked:"Too many tries. Wait 10 minutes.",offline:"No signal. Check your connection and try again.",weak_password:"Password must be at least 4 characters.",bad_name:"Enter a name.",no_password_set:"No password set yet.",bad_pin:"Wrong PIN.",bad_pin_format:"PIN must be 4 digits.",bad_signature:"Please draw your signature first.",auth_required:"Please sign again.",not_signed:"No signature on file yet.",no_supervisor:"Set the supervisor name and signature under Details first."};
 const errText = e => ERR[e.message] || "Something went wrong. Try again.";
 
 /* ---------- state ---------- */
@@ -212,6 +223,8 @@ let F = null;          // form state
 let open = new Set();  // open ribbons
 let adminPw = null;    // kept in memory only
 let editMode = false;
+const names = () => S.operators.map(o=>o.n);
+const isSigned = n => S.operators.some(o=>o.n.toLowerCase()===String(n).toLowerCase()&&o.s);
 
 const blank = () => ({
   who:"", whoOther:"",
@@ -235,6 +248,11 @@ async function boot(){
 }
 
 /* ---------- already checked ---------- */
+function faultBox(){
+  if(!S.open_faults||!S.open_faults.length) return "";
+  return `<div class="alertbox"><b>Open fault: do not use until supervisor clears it</b>${S.open_faults.slice(0,3).map(f=>`${esc(fmtDate(f.date).replace(/^\w+day /,""))}: ${esc(f.summary)}${f.tagged?" (tagged out)":""}`).join("<br>")}</div>`;
+}
+function supLink(){ const n=(S.open_faults||[]).length; return `<button class="link" onclick="adminOpen('menu')">Supervisor${n?`<span class="dot">${n}</span>`:""}</button>`; }
 function showLocked(justDone){
   $("#bottom").classList.add("hidden");
   $("#app").innerHTML = `
@@ -245,13 +263,14 @@ function showLocked(justDone){
     <div class="when">${S.submitted_at?esc(fmtTime(S.submitted_at))+" · ":""}${esc(fmtDate(S.today))}</div>
     ${S.edited?'<div class="badge">Updated by supervisor</div>':""}
   </div>
+  ${faultBox()}
   <div class="foot"><button class="link" onclick="adminOpen('edit')">Supervisor: change today’s check</button></div>`;
 }
 
 /* ---------- the form ---------- */
 function startForm(prefill){
   F = prefill || blank();
-  if(!prefill){ F.who = store.get("fl_who")||""; if(F.who && !S.operators.includes(F.who)) F.who=""; }
+  if(!prefill){ F.who = store.get("fl_who")||""; if(F.who && !names().includes(F.who)) F.who=""; }
   open = new Set();
   renderForm(); updateBottom();
 }
@@ -264,14 +283,16 @@ function renderForm(){
   const done = answered(), total = SECTIONS.length;
   const pct = Math.round(done/total*100);
   const opts = ['<option value="">Select your name…</option>']
-    .concat(S.operators.map(n=>`<option value="${esc(n)}" ${F.who===n?"selected":""}>${esc(n)}</option>`))
+    .concat(S.operators.map(o=>`<option value="${esc(o.n)}" ${F.who===o.n?"selected":""}>${esc(o.n)}${o.s?"":" (new)"}</option>`))
     .concat([`<option value="__other" ${F.who==="__other"?"selected":""}>Someone else (type name)…</option>`]).join("");
 
   let h = "";
+  h += faultBox();
   if(editMode) h += `<div class="banner">Supervisor edit. Saving replaces today’s check.</div>`;
   h += `<div class="card">
     <label class="lbl" for="who">Who is checking?</label>
     <select id="who">${opts}</select>
+    ${F.who&&F.who!=="__other"&&isSigned(F.who)?'<button class="link" id="chgSig" style="padding:6px 0 0">Change my signature / PIN</button>':""}
     <input type="text" id="whoOther" class="${F.who==="__other"?"":"hidden"}" style="margin-top:8px" placeholder="Type your full name" value="${esc(F.whoOther)}" maxlength="40" autocomplete="name">
   </div>`;
   h += `<div class="progress"><div style="flex:1"><div><b>${done} of ${total}</b> sections checked</div><div class="bar"><i style="width:${pct}%"></i></div></div>
@@ -328,7 +349,7 @@ function renderForm(){
     </div>`;
   }
   if(editMode) h += `<div class="card"><label class="lbl">Reason for change (optional)</label><input type="text" id="reason" maxlength="200" value="${esc(F.reason)}" placeholder="e.g. Wrong name entered"></div>`;
-  h += `<div class="foot"><button class="link" onclick="adminOpen('menu')">Supervisor</button></div>`;
+  h += `<div class="foot">${supLink()}</div>`;
   $("#app").innerHTML = h;
   bindForm();
 }
@@ -346,12 +367,13 @@ function updateBottom(){
   const m = missing(), b=$("#bottom");
   b.classList.remove("hidden");
   $("#submitBtn").disabled = m.length>0;
-  $("#submitBtn").textContent = editMode?"Save changes":"Submit today’s check";
+  $("#submitBtn").textContent = editMode?"Save changes":"Sign & submit";
   $("#bnote").textContent = m.length?("Still needed: "+m.join(", ")):"Ready to submit";
 }
 
 function bindForm(){
   $("#who").onchange = e=>{F.who=e.target.value; store.set("fl_who",F.who==="__other"?"":F.who); $("#whoOther").classList.toggle("hidden",F.who!=="__other"); if(F.who==="__other")$("#whoOther").focus(); updateBottom();};
+  const cs=$("#chgSig"); if(cs) cs.onclick=()=>enrolSheet(whoName(),true).then(t=>{ if(t){ toast("Signature saved"); S.operators=S.operators.map(o=>o.n===whoName()?{...o,s:true}:o); } });
   $("#whoOther").oninput = e=>{F.whoOther=e.target.value;updateBottom();};
   $("#allOk").onclick = ()=>{
     SECTIONS.forEach(s=>{const it=F.items[s.k]; if(!it.s){it.s="ok";}});
@@ -391,24 +413,141 @@ function buildPayload(){
 
 $("#submitBtn").onclick = async ()=>{
   const m=missing(); if(m.length){toast("Still needed: "+m[0]);return;}
-  const btn=$("#submitBtn"); btn.disabled=true; btn.textContent="Saving…";
+  const btn=$("#submitBtn"); btn.disabled=true;
   const {payload,hasIssue}=buildPayload(); const name=whoName();
   try{
     if(editMode){
+      btn.textContent="Saving…";
       await rpc("fl_admin_save",{p_pw:adminPw,p_operator:name,p_payload:payload,p_has_issue:hasIssue,p_reason:F.reason});
-      toast("Changes saved"); await boot();
-    } else {
-      const r = await rpc("fl_submit",{p_operator:name,p_payload:payload,p_has_issue:hasIssue});
-      if(!r.ok){ toast("Someone just completed it"); await boot(); return; }
-      S = await rpc("fl_status"); showLocked(true); window.scrollTo(0,0);
+      toast("Changes saved"); await boot(); return;
     }
+    const token = await signAs(name);
+    if(!token){ updateBottom(); return; }
+    btn.textContent="Saving…";
+    const r = await rpc("fl_submit",{p_operator:name,p_token:token,p_payload:payload,p_has_issue:hasIssue});
+    if(!r.ok){ toast("Someone just completed it"); await boot(); return; }
+    S = await rpc("fl_status"); showLocked(true); window.scrollTo(0,0);
   }catch(e){ toast(errText(e)); updateBottom(); }
 };
+
+/* ---------- signature pad ---------- */
+function makePad(canvas){
+  const dpr=Math.min(window.devicePixelRatio||1,2), r=canvas.getBoundingClientRect();
+  canvas.width=r.width*dpr; canvas.height=r.height*dpr;
+  const g=canvas.getContext("2d"); g.scale(dpr,dpr); g.lineWidth=3; g.lineCap="round"; g.lineJoin="round"; g.strokeStyle="#0d1d12";
+  let drawing=false, last=null, dirty=false; const ph=canvas.parentElement.querySelector(".ph");
+  const pt=e=>{const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  canvas.onpointerdown=e=>{drawing=true;canvas.setPointerCapture(e.pointerId);last=pt(e);g.beginPath();g.arc(last[0],last[1],1.4,0,7);g.fill();dirty=true;if(ph)ph.style.display="none";};
+  canvas.onpointermove=e=>{if(!drawing)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;};
+  canvas.onpointerup=canvas.onpointercancel=()=>{drawing=false;};
+  return {
+    clear(){g.clearRect(0,0,canvas.width,canvas.height);dirty=false;if(ph)ph.style.display="";},
+    empty:()=>!dirty,
+    png(){ // trim to ink and scale down
+      const w=canvas.width,h=canvas.height,d=g.getImageData(0,0,w,h).data; let x0=w,y0=h,x1=0,y1=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+      const pad=8; x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w,x1+pad);y1=Math.min(h,y1+pad);
+      const cw=x1-x0,ch=y1-y0,sc=Math.min(1,420/cw), o=document.createElement("canvas"); o.width=Math.max(1,Math.round(cw*sc)); o.height=Math.max(1,Math.round(ch*sc));
+      o.getContext("2d").drawImage(canvas,x0,y0,cw,ch,0,0,o.width,o.height); return o.toDataURL("image/png");
+    }
+  };
+}
+const padHtml=id=>`<div class="padwrap"><canvas class="pad" id="${id}"></canvas><div class="ph">Sign here with your finger</div></div>`;
+
+/* ---------- Face ID (passkey) ---------- */
+const FN = SB_URL+"/functions/v1/fl-passkey";
+async function pk(action, body){
+  let r; try{ r=await fetch(FN,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,...body})}); }catch(e){ throw new Error("offline"); }
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||"error"); return j;
+}
+const b2u=b=>{const u=new Uint8Array(b);let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const u2b=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+const faceKey=n=>"fl_face_"+n.toLowerCase();
+const hasFace=n=>store.get(faceKey(n))==="1";
+async function faceAvailable(){ try{ return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){return false;} }
+async function faceRegister(name, token){
+  const {sid,options}=await pk("reg-options",{operator:name,token});
+  const pubKey={...options,challenge:u2b(options.challenge),user:{...options.user,id:u2b(options.user.id)},excludeCredentials:(options.excludeCredentials||[]).map(c=>({...c,id:u2b(c.id)}))};
+  const cred=await navigator.credentials.create({publicKey:pubKey});
+  const r=cred.response;
+  await pk("reg-verify",{operator:name,token,sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),attestationObject:b2u(r.attestationObject),transports:r.getTransports?r.getTransports():[]}}});
+  store.set(faceKey(name),"1");
+}
+async function faceAuth(name){
+  const {sid,options}=await pk("auth-options",{operator:name});
+  const cred=await navigator.credentials.get({publicKey:{...options,challenge:u2b(options.challenge),allowCredentials:(options.allowCredentials||[]).map(c=>({...c,id:u2b(c.id)}))}});
+  const r=cred.response;
+  const out=await pk("auth-verify",{operator:name,sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),authenticatorData:b2u(r.authenticatorData),signature:b2u(r.signature),userHandle:r.userHandle?b2u(r.userHandle):undefined}}});
+  return out.token;
+}
+function offerFace(name, token){
+  return new Promise(async res=>{
+    if(hasFace(name)||!(await faceAvailable())) return res();
+    sheet.innerHTML=`<h2>Turn on Face ID?</h2><div class="sub2">Next time you can sign with Face ID on this phone instead of typing your PIN.</div>
+      <div class="err" id="perr"></div><div class="row"><button class="btn ghost" id="no">Not now</button><button class="btn" id="yes">Turn on</button></div>`;
+    ov.classList.add("show");
+    $("#no").onclick=()=>res();
+    $("#yes").onclick=async()=>{ try{ await faceRegister(name,token); toast("Face ID on"); res(); }catch(e){ $("#perr").textContent="Couldn’t turn on Face ID. You can use your PIN."; setTimeout(res,1600);} };
+  });
+}
+
+/* ---------- sign (PIN / Face ID / first-time signature) ---------- */
+function signAs(name){
+  return new Promise(resolve=>{
+    const fin=t=>{closeSheet();resolve(t);};
+    if(!isSigned(name)){ enrolSheet(name,false).then(fin); return; }
+    sheet.innerHTML=`<h2>Sign as ${esc(name)}</h2><div class="sub2">Your saved signature will be stamped on today’s check.</div>
+      <button class="btn block ${hasFace(name)?"":"hidden"}" id="face">Use Face ID</button>
+      <label class="lbl" style="margin-top:14px">Or enter your PIN</label>
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pin" class="pin" autocomplete="off">
+      <div class="err" id="perr"></div>
+      <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Sign</button></div>
+      <div class="hint" style="margin-top:10px">Forgot your PIN? Ask your supervisor to reset it.</div>`;
+    ov.classList.add("show");
+    $("#pc").onclick=()=>fin(null);
+    const done=async tok=>{ await offerFace(name,tok); fin(tok); };
+    const face=async()=>{ try{ done0(await faceAuth(name)); }catch(e){ $("#perr").textContent=hasFace(name)?"Face ID didn’t work. Use your PIN.":""; } };
+    const done0=async tok=>{ closeSheet(); resolve(tok); };
+    const pin=async()=>{ $("#pg").disabled=true; try{ const r=await rpc("fl_pin_auth",{p_operator:name,p_pin:$("#pin").value}); await done(r.token); }catch(e){ $("#perr").textContent=errText(e); $("#pg").disabled=false; } };
+    $("#pg").onclick=pin; $("#pin").onkeydown=e=>{if(e.key==="Enter")pin();};
+    if(hasFace(name)){ $("#face").onclick=face; face(); } else setTimeout(()=>$("#pin").focus(),60);
+  });
+}
+function enrolSheet(name, changing){
+  return new Promise(resolve=>{
+    const has=isSigned(name);
+    sheet.innerHTML=`<h2>${has?"Change signature":"Sign once"}</h2><div class="sub2">${esc(name)}: draw your signature and pick a 4-digit PIN. It’s saved, so you won’t have to do this again.</div>
+      ${padHtml("pad")}
+      <div class="row" style="margin:6px 0 12px"><span class="hint">Use your finger</span><button class="link" id="clr">Clear</button></div>
+      ${has?`<div class="field"><label class="lbl">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldpin" class="pin"></div>`:""}
+      <div class="two"><div class="field"><label class="lbl">${has?"New PIN":"Choose PIN"}</label><input type="password" inputmode="numeric" maxlength="4" id="pin1" class="pin"></div>
+      <div class="field"><label class="lbl">Repeat PIN</label><input type="password" inputmode="numeric" maxlength="4" id="pin2" class="pin"></div></div>
+      <div class="err" id="perr"></div>
+      <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save signature</button></div>`;
+    ov.classList.add("show");
+    const pad=makePad($("#pad")); $("#clr").onclick=()=>pad.clear();
+    $("#pc").onclick=()=>{closeSheet();resolve(null);};
+    $("#pg").onclick=async()=>{
+      const e=t=>{$("#perr").textContent=t;};
+      if(pad.empty()) return e("Please draw your signature.");
+      const p1=$("#pin1").value,p2=$("#pin2").value;
+      if(!/^\d{4}$/.test(p1)) return e("PIN must be 4 digits.");
+      if(p1!==p2) return e("PINs don’t match.");
+      $("#pg").disabled=true;
+      try{
+        const r=await rpc("fl_enrol",{p_operator:name,p_signature:pad.png(),p_pin:p1,p_old_pin:has?$("#oldpin").value:""});
+        S.operators=(await rpc("fl_status")).operators;
+        await offerFace(r.name,r.token); closeSheet(); resolve(r.token);
+      }catch(er){ e(errText(er)); $("#pg").disabled=false; }
+    };
+  });
+}
 
 /* ---------- supervisor ---------- */
 const ov=$("#ov"), sheet=$("#sheet");
 function closeSheet(){ov.classList.remove("show");}
-ov.addEventListener("click",e=>{if(e.target===ov)closeSheet();});
+ov.addEventListener("click",e=>{if(e.target===ov&&!sheet.querySelector("#pad,#pin"))closeSheet();});
+let SUP={name:"",sig:null};
 
 function adminOpen(intent){
   if(adminPw){ intent==="edit"?goEdit():adminMenu(); return; }
@@ -420,13 +559,12 @@ function adminOpen(intent){
   ov.classList.add("show"); setTimeout(()=>$("#pw").focus(),50);
   $("#pc").onclick=closeSheet;
   const go=async()=>{ const pw=$("#pw").value; $("#pg").disabled=true;
-    try{ await rpc("fl_admin_login",{p_pw:pw}); adminPw=pw; intent==="edit"?goEdit():adminMenu(); }
+    try{ const r=await rpc("fl_admin_login",{p_pw:pw}); adminPw=pw; SUP={name:r.sup_name||"",sig:r.sup_sig||null}; intent==="edit"?goEdit():adminMenu(); }
     catch(e){ $("#perr").textContent=errText(e); $("#pg").disabled=false; } };
   $("#pg").onclick=go; $("#pw").onkeydown=e=>{if(e.key==="Enter")go();};
 }
-
 function setupPw(){
-  sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check.</div>
+  sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check and open the register.</div>
     <input type="password" id="np" placeholder="New password (4+ characters)" autocomplete="new-password">
     <div class="err" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save password</button></div>`;
@@ -436,14 +574,13 @@ function setupPw(){
     try{ await rpc("fl_set_password",{p_old:"",p_new:pw}); S.password_set=true; adminPw=pw; adminMenu(); }
     catch(e){ $("#perr").textContent=errText(e); } };
 }
-
 async function goEdit(){
   closeSheet();
   try{
     const t = await rpc("fl_admin_today",{p_pw:adminPw});
     editMode=true; const f=blank();
     if(t){
-      const p=t.payload; f.who=S.operators.includes(t.operator)?t.operator:"__other"; f.whoOther=S.operators.includes(t.operator)?"":t.operator;
+      const p=t.payload; f.who=names().includes(t.operator)?t.operator:"__other"; f.whoOther=names().includes(t.operator)?"":t.operator;
       SECTIONS.forEach(s=>{const i=(p.items||{})[s.k]; if(i) f.items[s.k]={s:i.s||"",faults:i.faults||[],note:i.note||""};});
       if(p.charge) f.charge={pct:String(p.charge.pct??""),hours:String(p.charge.hours??""),charger:p.charge.charger||"",recharge:p.charge.recharge||""};
       LEAKS.forEach(l=>{const v=(p.leaks||{})[l.k]; if(v) f.leaks[l.k]={l:v.l||"None",loc:v.loc||""};});
@@ -453,9 +590,10 @@ async function goEdit(){
   }catch(e){ adminPw=null; toast(errText(e)); }
 }
 
-function adminMenu(tab="recent"){
+function adminMenu(tab){
   ov.classList.add("show");
-  const tabs=[["recent","Recent"],["names","Names"],["details","Details"],["pw","Password"]];
+  const nf=(S.open_faults||[]).length; tab=tab||(nf?"alerts":"register");
+  const tabs=[["alerts","Alerts"+(nf?`<span class="dot">${nf}</span>`:"")],["register","Register"],["people","People"],["details","Details"],["pw","Password"]];
   sheet.innerHTML=`<div class="row"><h2>Supervisor</h2><button class="link" id="lo">Lock</button></div>
     <button class="btn block ${editMode?"hidden":""}" id="edToday" style="margin:8px 0">${S.checked?"Change today’s check":"Enter today’s check"}</button>
     <div class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${t}</button>`).join("")}</div>
@@ -465,36 +603,153 @@ function adminMenu(tab="recent"){
   $("#lo").onclick=()=>{adminPw=null;closeSheet();toast("Locked");};
   $("#edToday").onclick=goEdit;
   sheet.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>adminMenu(b.dataset.tab));
-  const tb=$("#tabBody");
-  if(tab==="recent") tabRecent(tb); if(tab==="names") tabNames(tb); if(tab==="details") tabDetails(tb); if(tab==="pw") tabPw(tb);
+  const tb=$("#tabBody"), T={alerts:tabAlerts,register:tabRegister,people:tabPeople,details:tabDetails,pw:tabPw}; T[tab](tb);
 }
-async function tabRecent(tb){
+
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d);};
+const monday=iso=>{const d=new Date(iso+"T12:00:00");const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d);};
+const dShort=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+
+async function refreshFaults(){ try{ S.open_faults=(await rpc("fl_status")).open_faults; }catch(e){} }
+
+async function tabAlerts(tb){
   try{
-    const rows = await rpc("fl_admin_history",{p_pw:adminPw,p_days:14});
-    const by = Object.fromEntries(rows.map(r=>[r.date,r])); let h="";
-    for(let i=0;i<14;i++){
-      const d=new Date(S.today+"T12:00:00"); d.setDate(d.getDate()-i);
-      const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-      const r=by[iso], lbl=d.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
-      if(!r){ h+=`<div class="hrow"><button style="cursor:default"><span><span class="d">${lbl}</span><div class="n">No check recorded</div></span><span class="pill">Missing</span></button></div>`; continue; }
-      const iss=(r.payload.issues||[]);
-      h+=`<div class="hrow"><button data-h><span><span class="d">${lbl}</span><div class="n">${esc(r.operator)} · ${esc(fmtTime(r.submitted_at))}${r.edited?" · edited":""}</div></span>${r.has_issue?'<span class="pill x">Issues</span>':'<span class="pill ok">All OK</span>'}</button>
-        <div class="det"><div style="padding-top:8px">Battery ${esc(r.payload.charge?.pct)}% · Hours ${esc(r.payload.charge?.hours)}${r.payload.charge?.recharge?" · Recharged "+esc(r.payload.charge.recharge):""}</div>
-        ${iss.length?`<ul>${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r.payload.failure?`<div style="margin-top:6px"><b>${r.payload.failure.tagged_out?"Tagged out at "+esc(r.payload.failure.tagged_time):"Not tagged out"}</b></div>`:""}`:'<div style="margin-top:6px">No faults reported.</div>'}</div></div>`;
-    }
-    tb.innerHTML=h; tb.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+    const rows=(await rpc("fl_admin_history",{p_pw:adminPw,p_from:addDays(S.today,-90),p_to:S.today,p_sig:false})).filter(r=>r.has_issue&&!r.resolved_at&&r.payload.failure);
+    if(!rows.length){ tb.innerHTML='<div class="card" style="text-align:center"><b>No open faults</b><div class="hint">Failed checks show here until you mark them returned to service.</div></div>'; return; }
+    tb.innerHTML=rows.map(r=>`<div class="warn"><h3>${esc(dShort(r.date))} · ${esc(r.operator)}</h3>
+      <p>${esc(r.payload.failure.summary)}${r.payload.failure.extra?"<br>"+esc(r.payload.failure.extra):""}</p>
+      <p><b>${r.payload.failure.tagged_out?"Tagged out at "+esc(r.payload.failure.tagged_time):"Not tagged out"}</b></p>
+      <div class="field"><label class="lbl">Returned to service by</label><input type="text" data-by="${r.date}" value="${esc(SUP.name)}" maxlength="40"></div>
+      <div class="field"><label class="lbl">Repair note</label><input type="text" data-rn="${r.date}" maxlength="300" placeholder="What was fixed"></div>
+      <button class="btn block" data-res="${r.date}">Mark returned to service</button></div>`).join("");
+    tb.querySelectorAll("[data-res]").forEach(b=>b.onclick=async()=>{ const d=b.dataset.res;
+      try{ await rpc("fl_admin_resolve",{p_pw:adminPw,p_date:d,p_by:tb.querySelector(`[data-by="${d}"]`).value,p_note:tb.querySelector(`[data-rn="${d}"]`).value}); await refreshFaults(); toast("Cleared"); adminMenu("alerts"); }
+      catch(e){ toast(errText(e)); } });
   }catch(e){ tb.innerHTML=`<div class="err">${esc(errText(e))}</div>`; }
 }
-function tabNames(tb){
-  tb.innerHTML=`<div class="sub2">One name per line. These show in the dropdown. New names typed by operators are added automatically.</div>
-    <textarea id="names" style="min-height:160px">${esc(S.operators.join("\n"))}</textarea><div class="err" id="perr"></div><button class="btn block" id="sv">Save names</button>`;
-  $("#sv").onclick=async()=>{ try{ const n=$("#names").value.split("\n").map(x=>x.trim()).filter(Boolean); S.operators=await rpc("fl_admin_set_operators",{p_pw:adminPw,p_names:n}); toast("Names saved"); if(!editMode&&!S.checked)renderForm(); }catch(e){$("#perr").textContent=errText(e);} };
+
+let REG={from:null,to:null};
+async function tabRegister(tb){
+  REG.to=REG.to||S.today; REG.from=REG.from||addDays(S.today,-27);
+  tb.innerHTML=`<div class="two"><div class="field"><label class="lbl">From</label><input type="date" id="rf" value="${REG.from}"></div><div class="field"><label class="lbl">To</label><input type="date" id="rt" value="${REG.to}"></div></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="rl">Load</button><button class="btn sm" id="rp">Download PDF</button></div><div id="reg"><div class="spin">Loading…</div></div>`;
+  $("#rl").onclick=()=>{REG.from=$("#rf").value;REG.to=$("#rt").value;tabRegister(tb);};
+  $("#rp").onclick=()=>makePdf($("#rp"));
+  const box=$("#reg");
+  try{
+    const [rows,so]=await Promise.all([rpc("fl_admin_history",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false}),rpc("fl_admin_signoffs",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false})]);
+    const by=Object.fromEntries(rows.map(r=>[r.date,r])), sob=Object.fromEntries(so.map(x=>[x.week_start,x]));
+    let h="", wk=null; const last=monday(REG.to);
+    for(let d=REG.to; d>=REG.from; d=addDays(d,-1)){
+      const w=monday(d);
+      if(w!==wk){ wk=w; const sg=sob[w];
+        h+=`<div class="wk"><span>Week of ${esc(dShort(w))}</span>${sg?`<span class="pill ok">Signed off · ${esc(sg.signed_by)}</span>`:`<button class="btn ghost sm" data-so="${w}">Sign off week</button>`}</div>`; }
+      const r=by[d];
+      if(!r){ h+=`<div class="hrow"><button style="cursor:default"><span><span class="d">${esc(dShort(d))}</span><div class="n">No check recorded</div></span><span class="pill">Missing</span></button></div>`; continue; }
+      const iss=r.payload.issues||[];
+      h+=`<div class="hrow"><button data-h><span><span class="d">${esc(dShort(d))}</span><div class="n">${esc(r.operator)} · ${esc(fmtTime(r.submitted_at))}${r.signed?" · signed":""}${r.edited?" · edited":""}</div></span>${r.has_issue?(r.resolved_at?'<span class="pill na">Fixed</span>':'<span class="pill x">Issues</span>'):'<span class="pill ok">All OK</span>'}</button>
+        <div class="det"><div style="padding-top:8px">Battery ${esc(r.payload.charge?.pct)}% · Hours ${esc(r.payload.charge?.hours)}${r.payload.charge?.recharge?" · Recharged "+esc(r.payload.charge.recharge):""}</div>
+        ${iss.length?`<ul>${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r.payload.failure?`<div style="margin-top:6px"><b>${r.payload.failure.tagged_out?"Tagged out at "+esc(r.payload.failure.tagged_time):"Not tagged out"}</b></div>`:""}${r.resolved_at?`<div style="margin-top:6px">Returned to service by ${esc(r.resolved_by)}${r.resolved_note?": "+esc(r.resolved_note):""}</div>`:""}`:'<div style="margin-top:6px">No faults reported.</div>'}</div></div>`;
+    }
+    box.innerHTML=h;
+    box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+    box.querySelectorAll("[data-so]").forEach(b=>b.onclick=async()=>{ try{ await rpc("fl_admin_signoff",{p_pw:adminPw,p_week:b.dataset.so}); toast("Week signed off"); tabRegister(tb); }catch(e){ toast(errText(e)); } });
+  }catch(e){ box.innerHTML=`<div class="err">${esc(errText(e))}</div>`; }
+}
+
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("offline"));document.head.appendChild(s);});}
+async function logoPng(){ try{ const im=new Image(); im.src="logo.webp"; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth;c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); return {d:c.toDataURL("image/png"),w:im.naturalWidth,h:im.naturalHeight}; }catch(e){return null;} }
+
+async function makePdf(btn){
+  const old=btn.textContent; btn.disabled=true; btn.textContent="Building…";
+  try{
+    if(!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    const [rows,so,logo]=await Promise.all([rpc("fl_admin_history",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:true}),rpc("fl_admin_signoffs",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:true}),logoPng()]);
+    const by=Object.fromEntries(rows.map(r=>[r.date,r])), sob=Object.fromEntries(so.map(x=>[x.week_start,x]));
+    const doc=new jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+    const G=[12,112,57], INK=[13,29,18];
+    const weeks=[]; for(let w=monday(REG.from); w<=REG.to; w=addDays(w,7)) weeks.push(w);
+    weeks.forEach((w,wi)=>{
+      if(wi) doc.addPage();
+      const X=10, Wd=277, c0=64, cw=(Wd-c0)/7; let y=10;
+      doc.setFillColor(...INK); doc.rect(0,0,297,22,"F");
+      if(logo){ const lh=12,lw=lh*logo.w/logo.h; doc.setFillColor(255,255,255); doc.roundedRect(X,5,lw+6,lh+2,1.5,1.5,"F"); doc.addImage(logo.d,"PNG",X+3,6,lw,lh); }
+      doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.text("FORKLIFT PRE-START CHECKLIST: ELECTRIC FORKLIFT",287,11,{align:"right"});
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.text("Completed before first use each day. Operator signs after each inspection.",287,17,{align:"right"});
+      y=28; doc.setTextColor(...INK); doc.setFontSize(9.5); doc.setFont("helvetica","bold");
+      doc.text("Branch: ",X,y); doc.setFont("helvetica","normal"); doc.text(S.branch||"-",X+14,y);
+      doc.setFont("helvetica","bold"); doc.text("Forklift ID: ",X+70,y); doc.setFont("helvetica","normal"); doc.text(S.forklift_id||"-",X+90,y);
+      doc.setFont("helvetica","bold"); doc.text("Week commencing: ",X+140,y); doc.setFont("helvetica","normal"); doc.text(new Date(w+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),X+172,y);
+      y+=4;
+      const days=[...Array(7)].map((_,i)=>addDays(w,i));
+      // header row
+      doc.setFillColor(...G); doc.rect(X,y,Wd,7,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+      doc.text("OK = tick   X = action needed   N/A = not applicable",X+2,y+4.6);
+      days.forEach((d,i)=>{ doc.text(new Date(d+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}),X+c0+cw*i+cw/2,y+4.6,{align:"center"}); });
+      y+=7;
+      const RH=6.4; let alt=false;
+      const row=(label,fn,opts={})=>{
+        const h=opts.h||RH; doc.setFillColor(alt?246:255,alt?248:255,alt?247:255); doc.rect(X,y,Wd,h,"F");
+        doc.setDrawColor(215,220,217); doc.setLineWidth(.15); doc.line(X,y+h,X+Wd,y+h);
+        doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text(label,X+2,y+h/2+1.2,{maxWidth:c0-4});
+        days.forEach((d,i)=>{ const r=by[d]; const cx=X+c0+cw*i; if(!r){ if(d<=REG.to&&d>=REG.from&&d<=S.today){doc.setTextColor(170);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text("no check",cx+cw/2,y+h/2+1,{align:"center"});} return; } fn(r,cx,y,h,d); });
+        y+=h; alt=!alt;
+      };
+      const mark=(s,cx,yy,h)=>{ doc.setFont("helvetica","bold"); doc.setFontSize(10); if(s==="ok"){doc.setTextColor(...G);doc.text("OK",cx+cw/2,yy+h/2+1.5,{align:"center"});} else if(s==="x"){doc.setTextColor(198,40,40);doc.text("X",cx+cw/2,yy+h/2+1.5,{align:"center"});} else if(s==="na"){doc.setTextColor(74,85,120);doc.setFontSize(8);doc.text("N/A",cx+cw/2,yy+h/2+1.2,{align:"center"});} };
+      SECTIONS.forEach((s,i)=>row((i+1)+". "+s.t,(r,cx,yy,h)=>mark((r.payload.items||{})[s.k]?.s,cx,yy,h)));
+      const txt=(v)=>(r,cx,yy,h)=>{doc.setTextColor(...INK);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(String(v(r)??"-"),cx+cw/2,yy+h/2+1.2,{align:"center"});};
+      y+=1.5; doc.setFillColor(...G); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("CHARGING DETAILS & LEAK REPORT",X+2,y+3.5); y+=5; alt=false;
+      row("Battery charge at start (%)",txt(r=>r.payload.charge?.pct));
+      row("Charger / cable checked",(r,cx,yy,h)=>mark(r.payload.charge?.charger,cx,yy,h));
+      row("Time recharged",txt(r=>r.payload.charge?.recharge||"-"));
+      row("Operating hours / meter",txt(r=>r.payload.charge?.hours));
+      LEAKS.forEach(l=>row("Leak: "+l.t,(r,cx,yy,h)=>{ const v=(r.payload.leaks||{})[l.k]||{l:"None"}; doc.setFont("helvetica",v.l==="None"?"normal":"bold"); doc.setFontSize(8); doc.setTextColor(...(v.l==="None"?INK:[198,40,40])); doc.text(v.l,cx+cw/2,yy+h/2+1.2,{align:"center"}); }));
+      row("Operator",(r,cx,yy,h)=>{doc.setTextColor(...INK);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(r.operator,cx+cw/2,yy+h/2+1.2,{align:"center",maxWidth:cw-2});});
+      row("Operator signature",(r,cx,yy,h)=>{ if(r.signature){ try{ const p=doc.getImageProperties(r.signature); let ih=h-1.2, iw=ih*p.width/p.height; if(iw>cw-3){iw=cw-3;ih=iw*p.height/p.width;} doc.addImage(r.signature,"PNG",cx+(cw-iw)/2,yy+(h-ih)/2,iw,ih);}catch(e){} } else { doc.setTextColor(170);doc.setFontSize(6.5);doc.setFont("helvetica","normal");doc.text(r.edited?"supervisor entry":"-",cx+cw/2,yy+h/2+1,{align:"center"}); } },{h:11});
+      // sign-off
+      y+=3; const sg=sob[w];
+      doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("Supervisor / Manager weekly sign-off:",X,y+4);
+      if(sg){ doc.setFont("helvetica","normal"); doc.text(sg.signed_by+"  ·  "+new Date(sg.signed_at).toLocaleDateString("en-AU",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"}),X+62,y+4); if(sg.signature){try{const p=doc.getImageProperties(sg.signature);const ih=10,iw=Math.min(40,ih*p.width/p.height);doc.addImage(sg.signature,"PNG",X+135,y-2,iw,ih);}catch(e){}} }
+      else { doc.setFont("helvetica","italic"); doc.setTextColor(150); doc.text("Not yet signed off",X+62,y+4); }
+      // failure report
+      const fails=days.map(d=>by[d]).filter(r=>r&&r.has_issue);
+      if(fails.length){
+        y+=10; doc.setFillColor(198,40,40); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("FAILURE REPORT: forklift to be tagged out and reported for repair",X+2,y+3.5); y+=7;
+        fails.forEach(r=>{ if(y>196){doc.addPage();y=14;} doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.text(dShort(r.date)+" · "+r.operator,X,y);
+          doc.setFont("helvetica","normal"); const f=r.payload.failure; const lines=doc.splitTextToSize((r.payload.issues||[]).join("; ")+(f?.extra?" | "+f.extra:""),170); doc.text(lines,X+55,y);
+          const t=f?(f.tagged_out?"Tagged out "+f.tagged_time+" by "+(f.tagged_by||r.operator):"Not tagged out"):""; doc.text(t,X+228,y,{maxWidth:49});
+          y+=Math.max(lines.length*3.6,4); if(r.resolved_at){ doc.setTextColor(...G); doc.text("Returned to service by "+r.resolved_by+" on "+new Date(r.resolved_at).toLocaleDateString("en-AU",{timeZone:TZ,day:"numeric",month:"short",year:"numeric"})+(r.resolved_note?": "+r.resolved_note:""),X+55,y); y+=4; } else { doc.setTextColor(198,40,40); doc.text("Not yet returned to service",X+55,y); y+=4; } y+=1.5; });
+      }
+      doc.setTextColor(140); doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.text("Generated "+new Date().toLocaleString("en-AU",{timeZone:TZ})+" · Signatures are stamped by the operator at submission (PIN / Face ID). Keep with forklift records.",X,205);
+    });
+    doc.save("forklift-register-"+REG.from+"-to-"+REG.to+".pdf");
+    toast("PDF ready");
+  }catch(e){ toast(e.message==="offline"?"Need internet to build the PDF":errText(e)); console.error(e); }
+  btn.disabled=false; btn.textContent=old;
+}
+
+function tabPeople(tb){
+  tb.innerHTML=`<div class="sub2">One name per line. New names typed by operators are added automatically. Removing a name also removes their signature.</div>
+    <textarea id="names" style="min-height:130px">${esc(names().join("\n"))}</textarea><div class="err" id="perr"></div><button class="btn block" id="sv">Save names</button>
+    <div class="wk">Signatures</div>
+    ${S.operators.map(o=>`<div class="hrow"><button style="cursor:default"><span class="d">${esc(o.n)}</span>${o.s?`<span class="row"><span class="pill ok">Signed</span><span class="link" data-reset="${esc(o.n)}">Reset</span></span>`:'<span class="pill">Not signed</span>'}</button></div>`).join("")||'<div class="hint">No names yet.</div>'}
+    <div class="hint">Reset clears a person’s signature, PIN and Face ID so they can sign again.</div>`;
+  $("#sv").onclick=async()=>{ try{ const n=$("#names").value.split("\n").map(x=>x.trim()).filter(Boolean); S.operators=await rpc("fl_admin_set_operators",{p_pw:adminPw,p_names:n}); toast("Names saved"); tabPeople(tb); }catch(e){$("#perr").textContent=errText(e);} };
+  tb.querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{ if(!confirm("Reset "+b.dataset.reset+"’s signature and PIN?"))return; try{ await rpc("fl_admin_reset_person",{p_pw:adminPw,p_name:b.dataset.reset}); S.operators=S.operators.map(o=>o.n===b.dataset.reset?{...o,s:false}:o); localStorage.removeItem&&store.set(faceKey(b.dataset.reset),"0"); tabPeople(tb); }catch(e){toast(errText(e));} });
 }
 function tabDetails(tb){
   tb.innerHTML=`<div class="field"><label class="lbl">Branch</label><input type="text" id="br" value="${esc(S.branch)}" maxlength="60"></div>
     <div class="field"><label class="lbl">Forklift ID</label><input type="text" id="fid" value="${esc(S.forklift_id)}" maxlength="60"></div>
-    <div class="err" id="perr"></div><button class="btn block" id="sv">Save details</button>`;
+    <div class="err" id="perr"></div><button class="btn block" id="sv">Save details</button>
+    <div class="wk" style="margin-top:20px">Supervisor signature (weekly sign-off)</div>
+    <div class="field"><label class="lbl">Supervisor name</label><input type="text" id="sn" value="${esc(SUP.name)}" maxlength="40"></div>
+    ${SUP.sig?`<div class="hint">Saved signature:</div><img class="stamp" src="${SUP.sig}" alt="" style="margin:4px 0 10px">`:""}
+    ${padHtml("spad")}<div class="row" style="margin:6px 0 12px"><span class="hint">${SUP.sig?"Draw only to replace it":"Draw your signature once"}</span><button class="link" id="sclr">Clear</button></div>
+    <div class="err" id="serr"></div><button class="btn block dark" id="ss">Save supervisor signature</button>`;
   $("#sv").onclick=async()=>{ try{ await rpc("fl_admin_set_details",{p_pw:adminPw,p_branch:$("#br").value,p_forklift_id:$("#fid").value}); S.branch=$("#br").value; S.forklift_id=$("#fid").value; $("#chips").innerHTML=[S.branch&&("Branch: "+S.branch),S.forklift_id&&("Forklift: "+S.forklift_id),"Electric"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join(""); toast("Saved"); }catch(e){$("#perr").textContent=errText(e);} };
+  const pad=makePad($("#spad")); $("#sclr").onclick=()=>pad.clear();
+  $("#ss").onclick=async()=>{ try{ const sig=pad.empty()?"":pad.png(); await rpc("fl_admin_set_supervisor",{p_pw:adminPw,p_name:$("#sn").value,p_sig:sig}); SUP.name=$("#sn").value; if(sig)SUP.sig=sig; toast("Saved"); tabDetails(tb); }catch(e){$("#serr").textContent=errText(e);} };
 }
 function tabPw(tb){
   tb.innerHTML=`<div class="field"><label class="lbl">New password</label><input type="password" id="np" autocomplete="new-password" placeholder="4+ characters"></div>
