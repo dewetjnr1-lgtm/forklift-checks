@@ -1,0 +1,312 @@
+[
+ {
+  "name": "layout form: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets form: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast form: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "manifest has 3 icons + standalone",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "icons served",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "ribbons have aria-expanded",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "name select has a label",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "layout failed form: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets failed form: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast failed form: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "submit enabled when complete",
+  "ok": true,
+  "info": "Ready to submit"
+ },
+ {
+  "name": "offline: plain message shown",
+  "ok": true,
+  "info": "No signal. Check your connection and try again."
+ },
+ {
+  "name": "offline: form entries kept",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "rollover: date line updates, entries kept",
+  "ok": true,
+  "info": "Tuesday 15 December 2026"
+ },
+ {
+  "name": "someone else finished: lock screen shown with their name",
+  "ok": true,
+  "info": "Someone Else"
+ },
+ {
+  "name": "layout enrol sheet: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets enrol sheet: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast enrol sheet: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "empty signature refused with message",
+  "ok": true,
+  "info": "Please draw your signature."
+ },
+ {
+  "name": "PIN mismatch refused",
+  "ok": true,
+  "info": "PINs don\u2019t match."
+ },
+ {
+  "name": "layout face offer: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets face offer: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast face offer: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "Face ID registered through edge function",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "layout submitted: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets submitted: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast submitted: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "lock screen says already checked + name",
+  "ok": true,
+  "info": "already checked today"
+ },
+ {
+  "name": "open fault banner visible on lock screen",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "layout already checked: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets already checked: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast already checked: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "layout face sheet: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets face sheet: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast face sheet: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "Face ID is NOT auto-triggered (needs a tap)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "Face ID token accepted by server (reaches already_checked, not auth_required)",
+  "ok": true,
+  "info": "{'ok': False, 'error': 'already_checked', 'operator': 'ZZ Test Face'}"
+ },
+ {
+  "name": "layout pin sheet: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets pin sheet: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast pin sheet: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "wrong PIN shows plain message",
+  "ok": true,
+  "info": "Wrong PIN."
+ },
+ {
+  "name": "correct PIN returns token",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "layout set password: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets set password: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast set password: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "layout alerts: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets alerts: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast alerts: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "layout details: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets details: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast details: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "layout people: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets people: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast people: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "layout register: no horizontal scroll",
+  "ok": true,
+  "info": "False"
+ },
+ {
+  "name": "targets register: buttons/inputs >= 44px",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "contrast register: text >= WCAG AA",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "name": "empty weeks have no sign-off button",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "name": "PDF (4 weeks, first page empty) downloaded",
+  "ok": true,
+  "info": "523813"
+ },
+ {
+  "name": "PDF (failure week) downloaded",
+  "ok": true,
+  "info": "427940"
+ },
+ {
+  "name": "export has the check, its signature and the sign-off",
+  "ok": true,
+  "info": "{'exported_at': '2026-12-14T14:28:43.557Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
+ },
+ {
+  "name": "no page errors",
+  "ok": true,
+  "info": "[]"
+ }
+]

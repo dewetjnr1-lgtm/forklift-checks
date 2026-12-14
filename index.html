@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#0d1d12">
 <title>Forklift Pre-start Check · Concrete Hire</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forklift check">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
@@ -34,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 main{max-width:680px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
 label.lbl{display:block;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);margin-bottom:6px}
-select,input[type=text],input[type=number],input[type=time],input[type=password],textarea{width:100%;border:1.5px solid #c9cfcb;border-radius:var(--r);padding:12px;background:#fff;font-size:1rem;min-height:48px}
+select,input[type=text],input[type=number],input[type=time],input[type=password],input[type=date],textarea{width:100%;border:1.5px solid #c9cfcb;border-radius:var(--r);padding:12px;background:#fff;font-size:1rem;min-height:48px}
 textarea{min-height:76px;resize:vertical}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230d1d12' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(1,174,78,.2)}
@@ -43,8 +47,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .btn.block{width:100%}
 .btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
 .btn.dark{background:var(--ink)}
-.btn.sm{min-height:40px;padding:8px 14px;font-size:.9rem}
-.btn:disabled{background:#b9c2bc;color:#fff;cursor:not-allowed}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:.9rem}
+.btn:disabled{background:#d3dad5;color:#3f4944;cursor:not-allowed}
 .link{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;padding:8px;cursor:pointer;font-size:.9rem}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .progress{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
@@ -60,7 +64,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .sec.done .num{background:var(--green)}
 .sec.bad .num{background:var(--red)}
 .rt{flex:1;font-weight:700;color:var(--ink);line-height:1.2}
-.pill{flex:none;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:#eceeed;color:var(--muted)}
+.pill{flex:none;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:#eceeed;color:#565a57}
 .pill.ok{background:var(--ok-bg);color:var(--green)}
 .pill.x{background:var(--red-bg);color:var(--red)}
 .pill.na{background:#e9ecf3;color:#4a5578}
@@ -77,12 +81,13 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .seg button.on.ok{background:var(--green);border-color:var(--green);color:#fff}
 .seg button.on.x{background:var(--red);border-color:var(--red);color:#fff}
 .seg button.on.na{background:#4a5578;border-color:#4a5578;color:#fff}
-.seg button.on.amb{background:var(--amber);border-color:var(--amber);color:#fff}
+.seg button.on.amb{background:#9a5b00;border-color:#9a5b00;color:#fff}
 .seg.four button{font-size:.85rem;min-height:46px}
 .fault{margin-top:12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-bg);color:var(--red);border:1px solid #efb9b9;border-radius:99px;padding:5px 6px 5px 11px;font-size:.85rem;font-weight:700}
-.tag button{border:0;background:var(--red);color:#fff;width:20px;height:20px;border-radius:50%;line-height:1;cursor:pointer;font-weight:800}
+.tag button{border:0;background:var(--red);color:#fff;width:28px;height:28px;border-radius:50%;line-height:1;cursor:pointer;font-weight:800;font-size:1rem}
+.tag{padding:3px 4px 3px 11px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{margin-bottom:12px}
 .hint{font-size:.82rem;color:var(--muted);margin-top:4px}
@@ -116,7 +121,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .sheet h2{margin:0 0 4px;color:var(--ink);text-transform:uppercase;font-size:1.2rem;font-weight:800}
 .sheet .sub2{color:var(--muted);font-size:.9rem;margin-bottom:14px}
 .err{color:var(--red);font-weight:700;font-size:.9rem;margin:8px 0;min-height:1.2em}
-.tabs{display:flex;gap:6px;margin:12px 0;overflow:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .tabs button{flex:none;border:0;background:#eceeed;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
 .tabs button.on{background:var(--ink);color:#fff}
 .hrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
@@ -127,13 +132,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .hrow.open .det{display:block}
 .det ul{margin:8px 0 0;padding-left:18px}
 .hidden{display:none!important}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .spin{padding:60px 0;text-align:center;color:var(--muted);font-weight:600}
 .banner{background:var(--amber-bg);border:1.5px solid #f0c987;color:var(--amber);border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:12px;font-size:.92rem}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:.9rem;z-index:80;display:none}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);max-width:92vw;text-align:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:.9rem;z-index:80;display:none}
 
 .pad{border:2px dashed #aab3ad;border-radius:var(--r);background:#fff;touch-action:none;width:100%;height:150px;display:block}
 .padwrap{position:relative}
-.padwrap .ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#b3bab5;font-weight:700;pointer-events:none}
+.padwrap .ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#6b6f6c;font-weight:700;pointer-events:none}
 .pin{letter-spacing:.6em;text-align:center;font-size:1.6rem!important;font-weight:800}
 .alertbox{background:var(--red-bg);border:1.5px solid #e7a3a3;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--red);font-size:.92rem}
 .alertbox b{display:block;text-transform:uppercase;font-size:.85rem;margin-bottom:4px}
@@ -163,7 +170,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 </div></div>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const SB_URL = "https://lzjbfxjqalnrpurttbld.supabase.co";
@@ -304,7 +311,7 @@ function renderForm(){
     const pill = it.s==="ok"?'<span class="pill ok">OK</span>':it.s==="x"?'<span class="pill x">Action</span>':it.s==="na"?'<span class="pill na">N/A</span>':'<span class="pill">Tap</span>';
     const avail = s.f.filter(x=>!it.faults.includes(x));
     h += `<div class="sec ${it.s?"done":""} ${it.s==="x"?"bad":""} ${isOpen?"open":""}" data-k="${s.k}">
-      <button class="rib" data-rib="${s.k}"><span class="num">${i+1}</span><span class="rt">${esc(s.t)}</span>${pill}<span class="chev"></span></button>
+      <button class="rib" data-rib="${s.k}" aria-expanded="${isOpen}"><span class="num">${i+1}</span><span class="rt">${esc(s.t)}</span>${pill}<span class="chev"></span></button>
       <div class="body">
         <div class="desc">${s.d.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
         <div class="seg">
@@ -324,7 +331,7 @@ function renderForm(){
 
   /* charging */
   const c=F.charge, cDone = c.pct!==""&&c.hours!==""&&c.charger;
-  h += `<div class="sec ${cDone?"done":""} ${open.has("_chg")?"open":""}"><button class="rib" data-rib="_chg"><span class="num">11</span><span class="rt">Charging &amp; hours</span>${cDone?'<span class="pill ok">Done</span>':'<span class="pill">Tap</span>'}<span class="chev"></span></button>
+  h += `<div class="sec ${cDone?"done":""} ${open.has("_chg")?"open":""}"><button class="rib" data-rib="_chg" aria-expanded="${open.has("_chg")}"><span class="num">11</span><span class="rt">Charging &amp; hours</span>${cDone?'<span class="pill ok">Done</span>':'<span class="pill">Tap</span>'}<span class="chev"></span></button>
     <div class="body"><div class="desc"><p>Charge only in the dedicated charging area. Record recharge time and operating hours each day.</p></div>
       <div class="two"><div class="field"><label class="lbl">Battery at start (%)</label><input type="number" inputmode="numeric" min="0" max="100" id="cPct" value="${esc(c.pct)}" placeholder="e.g. 85"></div>
       <div class="field"><label class="lbl">Hours meter</label><input type="number" inputmode="decimal" step="0.1" min="0" id="cHrs" value="${esc(c.hours)}" placeholder="e.g. 1234.5"></div></div>
@@ -334,7 +341,7 @@ function renderForm(){
 
   /* leaks */
   const lk = LEAKS.filter(l=>F.leaks[l.k].l!=="None").length;
-  h += `<div class="sec ${open.has("_leak")?"open":""} ${lk?"bad":"done"}"><button class="rib" data-rib="_leak"><span class="num">12</span><span class="rt">Leak report</span>${lk?`<span class="pill x">${lk} leak${lk>1?"s":""}</span>`:'<span class="pill ok">No leaks</span>'}<span class="chev"></span></button>
+  h += `<div class="sec ${open.has("_leak")?"open":""} ${lk?"bad":"done"}"><button class="rib" data-rib="_leak" aria-expanded="${open.has("_leak")}"><span class="num">12</span><span class="rt">Leak report</span>${lk?`<span class="pill x">${lk} leak${lk>1?"s":""}</span>`:'<span class="pill ok">No leaks</span>'}<span class="chev"></span></button>
     <div class="body"><div class="desc"><p>Leave as None if nothing is leaking.</p></div>
     ${LEAKS.map(l=>{const v=F.leaks[l.k];return `<div class="leakrow"><div class="t">${esc(l.t)}</div>
       <div class="seg four">${LEVELS.map(x=>`<button class="${x==="None"?"ok":x==="Major"?"x":"amb"} ${v.l===x?"on":""}" data-leak="${l.k}:${x}">${x}</button>`).join("")}</div>
@@ -466,29 +473,40 @@ const u2b=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";re
 const faceKey=n=>"fl_face_"+n.toLowerCase();
 const hasFace=n=>store.get(faceKey(n))==="1";
 async function faceAvailable(){ try{ return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){return false;} }
-async function faceRegister(name, token){
+async function faceRegPrep(name, token){
   const {sid,options}=await pk("reg-options",{operator:name,token});
-  const pubKey={...options,challenge:u2b(options.challenge),user:{...options.user,id:u2b(options.user.id)},excludeCredentials:(options.excludeCredentials||[]).map(c=>({...c,id:u2b(c.id)}))};
-  const cred=await navigator.credentials.create({publicKey:pubKey});
-  const r=cred.response;
-  await pk("reg-verify",{operator:name,token,sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),attestationObject:b2u(r.attestationObject),transports:r.getTransports?r.getTransports():[]}}});
-  store.set(faceKey(name),"1");
+  return {sid,pubKey:{...options,challenge:u2b(options.challenge),user:{...options.user,id:u2b(options.user.id)},excludeCredentials:(options.excludeCredentials||[]).map(c=>({...c,id:u2b(c.id)}))}};
 }
-async function faceAuth(name){
+// call this straight from a tap: credentials.create() must start inside the user gesture (Safari)
+function faceRegGo(name, token, prep){
+  return navigator.credentials.create({publicKey:prep.pubKey}).then(async cred=>{
+    const r=cred.response;
+    await pk("reg-verify",{operator:name,token,sid:prep.sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),attestationObject:b2u(r.attestationObject),transports:r.getTransports?r.getTransports():[]}}});
+    store.set(faceKey(name),"1");
+  });
+}
+async function faceAuthPrep(name){
   const {sid,options}=await pk("auth-options",{operator:name});
-  const cred=await navigator.credentials.get({publicKey:{...options,challenge:u2b(options.challenge),allowCredentials:(options.allowCredentials||[]).map(c=>({...c,id:u2b(c.id)}))}});
-  const r=cred.response;
-  const out=await pk("auth-verify",{operator:name,sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),authenticatorData:b2u(r.authenticatorData),signature:b2u(r.signature),userHandle:r.userHandle?b2u(r.userHandle):undefined}}});
-  return out.token;
+  return {sid,pubKey:{...options,challenge:u2b(options.challenge),allowCredentials:(options.allowCredentials||[]).map(c=>({...c,id:u2b(c.id)}))}};
+}
+function faceAuthGo(name, prep){
+  return navigator.credentials.get({publicKey:prep.pubKey}).then(async cred=>{
+    const r=cred.response;
+    const out=await pk("auth-verify",{operator:name,sid:prep.sid,response:{id:cred.id,rawId:b2u(cred.rawId),type:cred.type,clientExtensionResults:cred.getClientExtensionResults(),response:{clientDataJSON:b2u(r.clientDataJSON),authenticatorData:b2u(r.authenticatorData),signature:b2u(r.signature),userHandle:r.userHandle?b2u(r.userHandle):undefined}}});
+    return out.token;
+  });
 }
 function offerFace(name, token){
   return new Promise(async res=>{
     if(hasFace(name)||!(await faceAvailable())) return res();
     sheet.innerHTML=`<h2>Turn on Face ID?</h2><div class="sub2">Next time you can sign with Face ID on this phone instead of typing your PIN.</div>
-      <div class="err" id="perr"></div><div class="row"><button class="btn ghost" id="no">Not now</button><button class="btn" id="yes">Turn on</button></div>`;
+      <div class="err" role="alert" id="perr"></div><div class="row"><button class="btn ghost" id="no">Not now</button><button class="btn" id="yes" disabled>Turn on</button></div>`;
     ov.classList.add("show");
-    $("#no").onclick=()=>res();
-    $("#yes").onclick=async()=>{ try{ await faceRegister(name,token); toast("Face ID on"); res(); }catch(e){ $("#perr").textContent="Couldn’t turn on Face ID. You can use your PIN."; setTimeout(res,1600);} };
+    let gone=false; $("#no").onclick=()=>{gone=true;res();};
+    let prep=null; try{ prep=await faceRegPrep(name,token); }catch(e){ if(!gone) res(); return; }
+    const yes=$("#yes"); if(gone||!yes) return;
+    yes.disabled=false;
+    yes.onclick=()=>{ yes.disabled=true; faceRegGo(name,token,prep).then(()=>{toast("Face ID on");res();}).catch(()=>{ $("#perr").textContent="Couldn’t turn on Face ID. You can use your PIN."; setTimeout(res,1600);}); };
   });
 }
 
@@ -497,21 +515,25 @@ function signAs(name){
   return new Promise(resolve=>{
     const fin=t=>{closeSheet();resolve(t);};
     if(!isSigned(name)){ enrolSheet(name,false).then(fin); return; }
+    const face=hasFace(name);
     sheet.innerHTML=`<h2>Sign as ${esc(name)}</h2><div class="sub2">Your saved signature will be stamped on today’s check.</div>
-      <button class="btn block ${hasFace(name)?"":"hidden"}" id="face">Use Face ID</button>
-      <label class="lbl" style="margin-top:14px">Or enter your PIN</label>
+      <button class="btn block ${face?"":"hidden"}" id="face" disabled>Use Face ID</button>
+      <label class="lbl" for="pin" style="margin-top:14px">${face?"Or enter your PIN":"Enter your PIN"}</label>
       <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pin" class="pin" autocomplete="off">
-      <div class="err" id="perr"></div>
+      <div class="err" role="alert" id="perr"></div>
       <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Sign</button></div>
       <div class="hint" style="margin-top:10px">Forgot your PIN? Ask your supervisor to reset it.</div>`;
     ov.classList.add("show");
     $("#pc").onclick=()=>fin(null);
-    const done=async tok=>{ await offerFace(name,tok); fin(tok); };
-    const face=async()=>{ try{ done0(await faceAuth(name)); }catch(e){ $("#perr").textContent=hasFace(name)?"Face ID didn’t work. Use your PIN.":""; } };
-    const done0=async tok=>{ closeSheet(); resolve(tok); };
-    const pin=async()=>{ $("#pg").disabled=true; try{ const r=await rpc("fl_pin_auth",{p_operator:name,p_pin:$("#pin").value}); await done(r.token); }catch(e){ $("#perr").textContent=errText(e); $("#pg").disabled=false; } };
+    const pin=async()=>{ $("#pg").disabled=true; try{ const r=await rpc("fl_pin_auth",{p_operator:name,p_pin:$("#pin").value}); await offerFace(name,r.token); fin(r.token); }catch(e){ $("#perr").textContent=errText(e); $("#pg").disabled=false; } };
     $("#pg").onclick=pin; $("#pin").onkeydown=e=>{if(e.key==="Enter")pin();};
-    if(hasFace(name)){ $("#face").onclick=face; face(); } else setTimeout(()=>$("#pin").focus(),60);
+    if(face){
+      faceAuthPrep(name).then(prep=>{
+        const b=$("#face"); if(!b) return; b.disabled=false;
+        // credentials.get() runs inside this tap, which is what Safari requires
+        b.onclick=()=>{ b.disabled=true; faceAuthGo(name,prep).then(t=>fin(t)).catch(e=>{ $("#perr").textContent="Face ID didn’t work. Use your PIN."; b.classList.add("hidden"); }); };
+      }).catch(e=>{ if(e.message==="no_passkey") store.set(faceKey(name),"0"); const b=$("#face"); if(b) b.classList.add("hidden"); setTimeout(()=>{const i=$("#pin"); if(i)i.focus();},60); });
+    } else setTimeout(()=>$("#pin").focus(),60);
   });
 }
 function enrolSheet(name, changing){
@@ -523,7 +545,7 @@ function enrolSheet(name, changing){
       ${has?`<div class="field"><label class="lbl">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldpin" class="pin"></div>`:""}
       <div class="two"><div class="field"><label class="lbl">${has?"New PIN":"Choose PIN"}</label><input type="password" inputmode="numeric" maxlength="4" id="pin1" class="pin"></div>
       <div class="field"><label class="lbl">Repeat PIN</label><input type="password" inputmode="numeric" maxlength="4" id="pin2" class="pin"></div></div>
-      <div class="err" id="perr"></div>
+      <div class="err" role="alert" id="perr"></div>
       <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save signature</button></div>`;
     ov.classList.add("show");
     const pad=makePad($("#pad")); $("#clr").onclick=()=>pad.clear();
@@ -555,7 +577,7 @@ function adminOpen(intent){
   if(!S.password_set){ setupPw(); return; }
   sheet.innerHTML=`<h2>Supervisor</h2><div class="sub2">Enter the supervisor password.</div>
     <input type="password" id="pw" placeholder="Password" autocomplete="current-password">
-    <div class="err" id="perr"></div>
+    <div class="err" role="alert" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Continue</button></div>`;
   ov.classList.add("show"); setTimeout(()=>$("#pw").focus(),50);
   $("#pc").onclick=closeSheet;
@@ -567,7 +589,7 @@ function adminOpen(intent){
 function setupPw(){
   sheet.innerHTML=`<h2>Set supervisor password</h2><div class="sub2">First time setup. Choose a password. You’ll use it to change a day’s check and open the register.</div>
     <input type="password" id="np" placeholder="New password (4+ characters)" autocomplete="new-password">
-    <div class="err" id="perr"></div>
+    <div class="err" role="alert" id="perr"></div>
     <div class="row"><button class="btn ghost" id="pc">Cancel</button><button class="btn" id="pg">Save password</button></div>`;
   ov.classList.add("show");
   $("#pc").onclick=closeSheet;
@@ -627,16 +649,18 @@ async function tabAlerts(tb){
     tb.querySelectorAll("[data-res]").forEach(b=>b.onclick=async()=>{ const d=b.dataset.res;
       try{ await rpc("fl_admin_resolve",{p_pw:adminPw,p_date:d,p_by:tb.querySelector(`[data-by="${d}"]`).value,p_note:tb.querySelector(`[data-rn="${d}"]`).value}); await refreshFaults(); toast("Cleared"); adminMenu("alerts"); }
       catch(e){ toast(errText(e)); } });
-  }catch(e){ tb.innerHTML=`<div class="err">${esc(errText(e))}</div>`; }
+  }catch(e){ tb.innerHTML=`<div class="err" role="alert">${esc(errText(e))}</div>`; }
 }
 
 let REG={from:null,to:null};
 async function tabRegister(tb){
   REG.to=REG.to||S.today; REG.from=REG.from||addDays(S.today,-27);
   tb.innerHTML=`<div class="two"><div class="field"><label class="lbl">From</label><input type="date" id="rf" value="${REG.from}"></div><div class="field"><label class="lbl">To</label><input type="date" id="rt" value="${REG.to}"></div></div>
-    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="rl">Load</button><button class="btn sm" id="rp">Download PDF</button></div><div id="reg"><div class="spin">Loading…</div></div>`;
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="rl">Load</button><button class="btn sm" id="rp">Download PDF</button></div>
+    <div style="margin:-2px 0 8px"><button class="link" id="rx" style="padding-left:0">Download all records (backup file)</button></div><div id="reg"><div class="spin">Loading…</div></div>`;
   $("#rl").onclick=()=>{REG.from=$("#rf").value;REG.to=$("#rt").value;tabRegister(tb);};
   $("#rp").onclick=()=>makePdf($("#rp"));
+  $("#rx").onclick=()=>exportAll($("#rx"));
   const box=$("#reg");
   try{
     const [rows,so]=await Promise.all([rpc("fl_admin_history",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false}),rpc("fl_admin_signoffs",{p_pw:adminPw,p_from:REG.from,p_to:REG.to,p_sig:false})]);
@@ -645,7 +669,7 @@ async function tabRegister(tb){
     for(let d=REG.to; d>=REG.from; d=addDays(d,-1)){
       const w=monday(d);
       if(w!==wk){ wk=w; const sg=sob[w];
-        h+=`<div class="wk"><span>Week of ${esc(dShort(w))}</span>${sg?`<span class="pill ok">Signed off · ${esc(sg.signed_by)}</span>`:`<button class="btn ghost sm" data-so="${w}">Sign off week</button>`}</div>`; }
+        h+=`<div class="wk"><span>Week of ${esc(dShort(w))}</span>${sg?`<span class="pill ok">Signed off · ${esc(sg.signed_by)}</span>`:(rows.some(r=>monday(r.date)===w)?`<button class="btn ghost sm" data-so="${w}">Sign off week</button>`:"")}</div>`; }
       const r=by[d];
       if(!r){ h+=`<div class="hrow"><button style="cursor:default"><span><span class="d">${esc(dShort(d))}</span><div class="n">No check recorded</div></span><span class="pill">Missing</span></button></div>`; continue; }
       const iss=r.payload.issues||[];
@@ -656,9 +680,23 @@ async function tabRegister(tb){
     box.innerHTML=h;
     box.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
     box.querySelectorAll("[data-so]").forEach(b=>b.onclick=async()=>{ try{ await rpc("fl_admin_signoff",{p_pw:adminPw,p_week:b.dataset.so}); toast("Week signed off"); tabRegister(tb); }catch(e){ toast(errText(e)); } });
-  }catch(e){ box.innerHTML=`<div class="err">${esc(errText(e))}</div>`; }
+  }catch(e){ box.innerHTML=`<div class="err" role="alert">${esc(errText(e))}</div>`; }
 }
 
+async function exportAll(btn){
+  const old=btn.textContent; btn.textContent="Collecting…"; btn.disabled=true;
+  try{
+    const checks=[], signoffs=[]; let from="2026-01-01";
+    while(from<=S.today){ let to=addDays(from,365); if(to>S.today)to=S.today;
+      checks.push(...await rpc("fl_admin_history",{p_pw:adminPw,p_from:from,p_to:to,p_sig:true}));
+      signoffs.push(...await rpc("fl_admin_signoffs",{p_pw:adminPw,p_from:from,p_to:to,p_sig:true}));
+      from=addDays(to,1); }
+    const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),branch:S.branch,forklift_id:S.forklift_id,people:S.operators.map(o=>o.n),checks,signoffs},null,1)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="forklift-records-"+S.today+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(checks.length+" records saved");
+  }catch(e){ toast(errText(e)); }
+  btn.textContent=old; btn.disabled=false;
+}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("offline"));document.head.appendChild(s);});}
 async function logoPng(){ try{ const im=new Image(); im.src="logo.webp"; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth;c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); return {d:c.toDataURL("image/png"),w:im.naturalWidth,h:im.naturalHeight}; }catch(e){return null;} }
 
@@ -682,25 +720,26 @@ async function makePdf(btn){
       doc.text("Branch: ",X,y); doc.setFont("helvetica","normal"); doc.text(S.branch||"-",X+14,y);
       doc.setFont("helvetica","bold"); doc.text("Forklift ID: ",X+70,y); doc.setFont("helvetica","normal"); doc.text(S.forklift_id||"-",X+90,y);
       doc.setFont("helvetica","bold"); doc.text("Week commencing: ",X+140,y); doc.setFont("helvetica","normal"); doc.text(new Date(w+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),X+172,y);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90); doc.text("OK = checked and OK     X = action needed     N/A = not applicable",X+Wd,y,{align:"right"}); doc.setTextColor(...INK);
       y+=4;
       const days=[...Array(7)].map((_,i)=>addDays(w,i));
       // header row
       doc.setFillColor(...G); doc.rect(X,y,Wd,7,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
-      doc.text("OK = tick   X = action needed   N/A = not applicable",X+2,y+4.6);
+      doc.text("CHECK",X+2,y+4.6);
       days.forEach((d,i)=>{ doc.text(new Date(d+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}),X+c0+cw*i+cw/2,y+4.6,{align:"center"}); });
       y+=7;
-      const RH=6.4; let alt=false;
+      const RH=6.4; let alt=false, firstRow=true;
       const row=(label,fn,opts={})=>{
         const h=opts.h||RH; doc.setFillColor(alt?246:255,alt?248:255,alt?247:255); doc.rect(X,y,Wd,h,"F");
         doc.setDrawColor(215,220,217); doc.setLineWidth(.15); doc.line(X,y+h,X+Wd,y+h);
         doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text(label,X+2,y+h/2+1.2,{maxWidth:c0-4});
-        days.forEach((d,i)=>{ const r=by[d]; const cx=X+c0+cw*i; if(!r){ if(d<=REG.to&&d>=REG.from&&d<=S.today){doc.setTextColor(170);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text("no check",cx+cw/2,y+h/2+1,{align:"center"});} return; } fn(r,cx,y,h,d); });
-        y+=h; alt=!alt;
+        days.forEach((d,i)=>{ const r=by[d]; const cx=X+c0+cw*i; if(!r){ if(d<=REG.to&&d>=REG.from&&d<=S.today){doc.setTextColor(150);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text(firstRow?"no check":"-",cx+cw/2,y+h/2+1,{align:"center"});} return; } fn(r,cx,y,h,d); });
+        y+=h; alt=!alt; firstRow=false;
       };
       const mark=(s,cx,yy,h)=>{ doc.setFont("helvetica","bold"); doc.setFontSize(10); if(s==="ok"){doc.setTextColor(...G);doc.text("OK",cx+cw/2,yy+h/2+1.5,{align:"center"});} else if(s==="x"){doc.setTextColor(198,40,40);doc.text("X",cx+cw/2,yy+h/2+1.5,{align:"center"});} else if(s==="na"){doc.setTextColor(74,85,120);doc.setFontSize(8);doc.text("N/A",cx+cw/2,yy+h/2+1.2,{align:"center"});} };
       SECTIONS.forEach((s,i)=>row((i+1)+". "+s.t,(r,cx,yy,h)=>mark((r.payload.items||{})[s.k]?.s,cx,yy,h)));
       const txt=(v)=>(r,cx,yy,h)=>{doc.setTextColor(...INK);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(String(v(r)??"-"),cx+cw/2,yy+h/2+1.2,{align:"center"});};
-      y+=1.5; doc.setFillColor(...G); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("CHARGING DETAILS & LEAK REPORT",X+2,y+3.5); y+=5; alt=false;
+      firstRow=false; y+=1.5; doc.setFillColor(...G); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("CHARGING DETAILS & LEAK REPORT",X+2,y+3.5); y+=5; alt=false;
       row("Battery charge at start (%)",txt(r=>r.payload.charge?.pct));
       row("Charger / cable checked",(r,cx,yy,h)=>mark(r.payload.charge?.charger,cx,yy,h));
       row("Time recharged",txt(r=>r.payload.charge?.recharge||"-"));
@@ -716,7 +755,7 @@ async function makePdf(btn){
       // failure report
       const fails=days.map(d=>by[d]).filter(r=>r&&r.has_issue);
       if(fails.length){
-        y+=10; doc.setFillColor(198,40,40); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("FAILURE REPORT: forklift to be tagged out and reported for repair",X+2,y+3.5); y+=7;
+        y+=10; doc.setFillColor(198,40,40); doc.rect(X,y,Wd,5,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.text("FAILURE REPORT: forklift to be tagged out and reported for repair",X+2,y+3.5); y+=10;
         fails.forEach(r=>{ if(y>196){doc.addPage();y=14;} doc.setTextColor(...INK); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.text(dShort(r.date)+" · "+r.operator,X,y);
           doc.setFont("helvetica","normal"); const f=r.payload.failure; const lines=doc.splitTextToSize((r.payload.issues||[]).join("; ")+(f?.extra?" | "+f.extra:""),170); doc.text(lines,X+55,y);
           const t=f?(f.tagged_out?"Tagged out "+f.tagged_time+" by "+(f.tagged_by||r.operator):"Not tagged out"):""; doc.text(t,X+228,y,{maxWidth:49});
@@ -732,7 +771,7 @@ async function makePdf(btn){
 
 function tabPeople(tb){
   tb.innerHTML=`<div class="sub2">One name per line. New names typed by operators are added automatically. Removing a name also removes their signature.</div>
-    <textarea id="names" style="min-height:130px">${esc(names().join("\n"))}</textarea><div class="err" id="perr"></div><button class="btn block" id="sv">Save names</button>
+    <textarea id="names" style="min-height:130px">${esc(names().join("\n"))}</textarea><div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Save names</button>
     <div class="wk">Signatures</div>
     ${S.operators.map(o=>`<div class="hrow"><button style="cursor:default"><span class="d">${esc(o.n)}</span>${o.s?`<span class="row"><span class="pill ok">Signed</span><span class="link" data-reset="${esc(o.n)}">Reset</span></span>`:'<span class="pill">Not signed</span>'}</button></div>`).join("")||'<div class="hint">No names yet.</div>'}
     <div class="hint">Reset clears a person’s signature, PIN and Face ID so they can sign again.</div>`;
@@ -742,22 +781,32 @@ function tabPeople(tb){
 function tabDetails(tb){
   tb.innerHTML=`<div class="field"><label class="lbl">Branch</label><input type="text" id="br" value="${esc(S.branch)}" maxlength="60"></div>
     <div class="field"><label class="lbl">Forklift ID</label><input type="text" id="fid" value="${esc(S.forklift_id)}" maxlength="60"></div>
-    <div class="err" id="perr"></div><button class="btn block" id="sv">Save details</button>
+    <div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Save details</button>
     <div class="wk" style="margin-top:20px">Supervisor signature (weekly sign-off)</div>
     <div class="field"><label class="lbl">Supervisor name</label><input type="text" id="sn" value="${esc(SUP.name)}" maxlength="40"></div>
     ${SUP.sig?`<div class="hint">Saved signature:</div><img class="stamp" src="${SUP.sig}" alt="" style="margin:4px 0 10px">`:""}
     ${padHtml("spad")}<div class="row" style="margin:6px 0 12px"><span class="hint">${SUP.sig?"Draw only to replace it":"Draw your signature once"}</span><button class="link" id="sclr">Clear</button></div>
-    <div class="err" id="serr"></div><button class="btn block dark" id="ss">Save supervisor signature</button>`;
+    <div class="err" role="alert" id="serr"></div><button class="btn block dark" id="ss">Save supervisor signature</button>`;
   $("#sv").onclick=async()=>{ try{ await rpc("fl_admin_set_details",{p_pw:adminPw,p_branch:$("#br").value,p_forklift_id:$("#fid").value}); S.branch=$("#br").value; S.forklift_id=$("#fid").value; $("#chips").innerHTML=[S.branch&&("Branch: "+S.branch),S.forklift_id&&("Forklift: "+S.forklift_id),"Electric"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join(""); toast("Saved"); }catch(e){$("#perr").textContent=errText(e);} };
   const pad=makePad($("#spad")); $("#sclr").onclick=()=>pad.clear();
   $("#ss").onclick=async()=>{ try{ const sig=pad.empty()?"":pad.png(); await rpc("fl_admin_set_supervisor",{p_pw:adminPw,p_name:$("#sn").value,p_sig:sig}); SUP.name=$("#sn").value; if(sig)SUP.sig=sig; toast("Saved"); tabDetails(tb); }catch(e){$("#serr").textContent=errText(e);} };
 }
 function tabPw(tb){
   tb.innerHTML=`<div class="field"><label class="lbl">New password</label><input type="password" id="np" autocomplete="new-password" placeholder="4+ characters"></div>
-    <div class="err" id="perr"></div><button class="btn block" id="sv">Change password</button>`;
+    <div class="err" role="alert" id="perr"></div><button class="btn block" id="sv">Change password</button>`;
   $("#sv").onclick=async()=>{ try{ const n=$("#np").value; await rpc("fl_set_password",{p_old:adminPw,p_new:n}); adminPw=n; toast("Password changed"); $("#np").value=""; }catch(e){$("#perr").textContent=errText(e);} };
 }
 
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState!=="visible"||!S||editMode||ov.classList.contains("show")) return;
+  try{
+    const n=await rpc("fl_status"); const changedDay=n.today!==S.today, nowChecked=n.checked&&!S.checked;
+    S.open_faults=n.open_faults; S.operators=n.operators;
+    if(nowChecked||(changedDay&&!n.checked&&S.checked)){ S=n; $("#dateLine").textContent=fmtDate(S.today); n.checked?showLocked():startForm(); toast(n.checked?"Someone just completed today’s check":"New day: new check"); }
+    else if(changedDay){ S.today=n.today; $("#dateLine").textContent=fmtDate(n.today); renderForm(); toast("New day"); }
+  }catch(e){}
+});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
 </script>
 </body>
