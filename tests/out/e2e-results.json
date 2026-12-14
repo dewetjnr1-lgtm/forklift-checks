@@ -292,17 +292,17 @@
  {
   "name": "PDF (4 weeks, first page empty) downloaded",
   "ok": true,
-  "info": "523813"
+  "info": "520890"
  },
  {
   "name": "PDF (failure week) downloaded",
   "ok": true,
-  "info": "427940"
+  "info": "428044"
  },
  {
   "name": "export has the check, its signature and the sign-off",
   "ok": true,
-  "info": "{'exported_at': '2026-12-14T14:28:43.557Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
+  "info": "{'exported_at': '2026-12-14T14:31:11.602Z', 'branch': '', 'forklift_id': '', 'checks': 1, 'signoffs': 1}"
  },
  {
   "name": "no page errors",

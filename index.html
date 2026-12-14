@@ -720,15 +720,15 @@ async function makePdf(btn){
       doc.text("Branch: ",X,y); doc.setFont("helvetica","normal"); doc.text(S.branch||"-",X+14,y);
       doc.setFont("helvetica","bold"); doc.text("Forklift ID: ",X+70,y); doc.setFont("helvetica","normal"); doc.text(S.forklift_id||"-",X+90,y);
       doc.setFont("helvetica","bold"); doc.text("Week commencing: ",X+140,y); doc.setFont("helvetica","normal"); doc.text(new Date(w+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),X+172,y);
-      doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90); doc.text("OK = checked and OK     X = action needed     N/A = not applicable",X+Wd,y,{align:"right"}); doc.setTextColor(...INK);
-      y+=4;
+      doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90); doc.text("OK = checked and OK     X = action needed     N/A = not applicable",X,y+5); doc.setTextColor(...INK);
+      y+=8;
       const days=[...Array(7)].map((_,i)=>addDays(w,i));
       // header row
       doc.setFillColor(...G); doc.rect(X,y,Wd,7,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
       doc.text("CHECK",X+2,y+4.6);
       days.forEach((d,i)=>{ doc.text(new Date(d+"T12:00:00").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}),X+c0+cw*i+cw/2,y+4.6,{align:"center"}); });
       y+=7;
-      const RH=6.4; let alt=false, firstRow=true;
+      const RH=6.1; let alt=false, firstRow=true;
       const row=(label,fn,opts={})=>{
         const h=opts.h||RH; doc.setFillColor(alt?246:255,alt?248:255,alt?247:255); doc.rect(X,y,Wd,h,"F");
         doc.setDrawColor(215,220,217); doc.setLineWidth(.15); doc.line(X,y+h,X+Wd,y+h);
