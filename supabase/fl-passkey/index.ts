@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "npm:@simplewebauthn/server@13";
 
 // Add the new address here if the app moves to another domain (passkeys must be set up again after a move).
-const ORIGINS = ["https://dewetjnr1-lgtm.github.io"];
+const ORIGINS = ["https://dewetjnr1-lgtm.github.io", "https://concretehire.fourcoins.com.au"];
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
